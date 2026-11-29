@@ -28,6 +28,7 @@ class CuentaActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+9
 
         txtNombre = findViewById(R.id.txtNombre)
         txtCorreo = findViewById(R.id.txtCorreo)
@@ -48,7 +49,7 @@ class CuentaActivity : AppCompatActivity() {
 
     fun ejecutarCerrarSesion(v: View)
     {
-        irALogin()
+        presenter.cerrarSesion()
     }
 
     fun irADatosPersonales(v: View)
