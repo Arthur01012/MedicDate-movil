@@ -39,12 +39,14 @@ class RecervarCitaActivity : AppCompatActivity(),
     private var tipoAtencionId: Int = 1
     private var doctorName: String = "Dra. Laura Méndez"
     private var doctorSpecialty: String = "Cardiología"
+    private var doctorConsultorio: String = ""
 
     private lateinit var btnBack: View
     private lateinit var btnPreviousWeek: View
     private lateinit var btnNextWeek: View
     private lateinit var weekSwipe: WeekSwipeLayout
     private lateinit var weekLabel: TextView
+    private var txtSpecialtyLocation: TextView? = null
     private lateinit var rvHorarios: RecyclerView
     private lateinit var horarioAdapter: HorarioAdapter
     private lateinit var skeletonLoading: View
@@ -85,6 +87,11 @@ class RecervarCitaActivity : AppCompatActivity(),
             doctorSpecialty = passedSpec
         }
 
+        val passedConsultorio = intent.getStringExtra(EXTRA_DOCTOR_CONSULTORIO).orEmpty()
+        if (passedConsultorio.isNotBlank()) {
+            doctorConsultorio = passedConsultorio
+        }
+
         val tipoExtra = intent.getIntExtra(EXTRA_TIPO_ATENCION_ID, 1)
         if (tipoExtra != -1) {
             tipoAtencionId = tipoExtra
@@ -122,7 +129,7 @@ class RecervarCitaActivity : AppCompatActivity(),
 
         val txtInitials = findViewById<TextView>(R.id.txtDoctorInitials)
         val txtName = findViewById<TextView>(R.id.txtDoctorName)
-        val txtSpecialty = findViewById<TextView>(R.id.txtDoctorSpecialtyLocation)
+        txtSpecialtyLocation = findViewById(R.id.txtDoctorSpecialtyLocation)
 
         if (txtInitials != null) {
             txtInitials.text = generarIniciales(doctorName)
@@ -130,9 +137,7 @@ class RecervarCitaActivity : AppCompatActivity(),
         if (txtName != null) {
             txtName.text = doctorName
         }
-        if (txtSpecialty != null) {
-            txtSpecialty.text = "$doctorSpecialty · Consultorio"
-        }
+        actualizarSubtituloMedico()
 
         weekSwipe = findViewById(R.id.WeekSwipeLayout)
         weekLabel = findViewById(R.id.week_label)
@@ -282,6 +287,12 @@ class RecervarCitaActivity : AppCompatActivity(),
         stopSkeletonAnimation()
         horarioAdapter.updateData(horarios)
 
+        val consultorioApi = horarios.firstOrNull { !it.consultorio.isNullOrBlank() }?.consultorio.orEmpty()
+        if (consultorioApi.isNotBlank()) {
+            doctorConsultorio = consultorioApi
+            actualizarSubtituloMedico()
+        }
+
         var disponibles = 0
         for (item in horarios) {
             if (item.disponible) {
@@ -338,7 +349,19 @@ class RecervarCitaActivity : AppCompatActivity(),
 
     fun seleccionarHorario(horario: Horario) {
         selectedHorario = horario
+        if (!horario.consultorio.isNullOrBlank()) {
+            doctorConsultorio = horario.consultorio
+            actualizarSubtituloMedico()
+        }
         actualizarResumen()
+    }
+
+    private fun actualizarSubtituloMedico() {
+        txtSpecialtyLocation?.text = if (doctorConsultorio.isNotBlank()) {
+            "$doctorSpecialty · $doctorConsultorio"
+        } else {
+            doctorSpecialty
+        }
     }
 
     private fun actualizarResumen() {
@@ -464,6 +487,7 @@ class RecervarCitaActivity : AppCompatActivity(),
         const val EXTRA_DOCTOR_ID = "doctorId"
         const val EXTRA_DOCTOR_NAME = "doctorName"
         const val EXTRA_DOCTOR_SPECIALTY = "doctorSpecialty"
+        const val EXTRA_DOCTOR_CONSULTORIO = "doctorConsultorio"
         const val EXTRA_TIPO_ATENCION_ID = "tipoAtencionId"
     }
 }
