@@ -1,6 +1,7 @@
 package com.example.medicdate.Presentador
 
 import com.example.medicdate.Modelo.clsCuentaModelo
+import com.example.medicdate.Util.SessionManager
 import com.example.medicdate.Vista.CuentaActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,5 +34,11 @@ class clsPresentadorCuenta(private val vista: CuentaActivity) {
                 vista.mostrarError("Error al cargar la cuenta: " + e.localizedMessage)
             }
         }
+    }
+
+    fun cerrarSesion()
+    {
+        SessionManager.clear(vista)
+        vista.irALogin()
     }
 }

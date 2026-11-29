@@ -107,7 +107,7 @@ interface ApiService {
         @Field("id_usuario") idUsuario: Int
     ): dataCancelarCita
 
-    @GET("obtener_contrasena.php")
+    @GET("obtener_preguntas.php")
     suspend fun obtenerPreguntasSecretas(): PreguntasResponse
 
     @GET("datos_personales.php")
