@@ -1,7 +1,10 @@
+import com.google.firebase.appdistribution.gradle.firebaseAppDistribution
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.serialization)
     id("com.google.gms.google-services")
+    id("com.google.firebase.appdistribution")
 }
 
 android {
@@ -25,6 +28,12 @@ android {
             optimization {
                 isMinifyEnabled = true
                 isShrinkResources = true
+            }
+            firebaseAppDistribution {
+                appId = "1:592210380674:android:f1b1d0f3aaa71ea837b19b"
+                artifactType = "APK"
+                groups = "testers-medicdate"
+                releaseNotes = "Versión 1.0 (Build 1) - MedicDate Release ofuscado con R8: reserva de citas médicas, consulta de horarios y panel del paciente."
             }
         }
     }
