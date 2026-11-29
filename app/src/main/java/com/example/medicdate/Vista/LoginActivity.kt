@@ -46,6 +46,8 @@ class LoginActivity : AppCompatActivity() {
         btnLogin.setOnClickListener(this::ejecutarInicioSesion)
         txtCrearCuenta.setOnClickListener(this::ejecutarCrearCuenta)
         txtOlvidoClave.setOnClickListener(this::ejecutarOlvidoClave)
+
+        presenter.verificarSesion()
     }
 
     fun ejecutarInicioSesion(v: View)
