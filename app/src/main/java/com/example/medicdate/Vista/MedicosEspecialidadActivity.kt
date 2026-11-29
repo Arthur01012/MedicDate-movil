@@ -46,10 +46,14 @@ class MedicosEspecialidadActivity : AppCompatActivity() {
         val nombreEspecialidad = intent.getStringExtra("NOMBRE_ESPECIALIDAD").orEmpty()
 
         adapter = MedicoEspecialidadAdapter(emptyList(), "") { medico ->
+            val consultorio = medico.proximoHorario?.consultorio
+                ?: medico.horarios.firstOrNull()?.consultorio
+                ?: ""
             val intent = Intent(this, RecervarCitaActivity::class.java)
             intent.putExtra("doctorId", medico.idEmpleado)
             intent.putExtra("doctorName", medico.nombre)
             intent.putExtra("doctorSpecialty", nombreEspecialidad)
+            intent.putExtra(RecervarCitaActivity.EXTRA_DOCTOR_CONSULTORIO, consultorio)
             intent.putExtra("tipoAtencionId", if (idEspecialidad != 0) idEspecialidad else 1)
             startActivity(intent)
         }
