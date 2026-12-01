@@ -19,6 +19,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.medicdate.Modelo.DisponibilidadRequest
 import com.example.medicdate.Modelo.Horario
 import com.example.medicdate.Presentador.clsPresentadorReservaCita
 import com.example.medicdate.R
@@ -35,29 +36,25 @@ class RecervarCitaActivity : AppCompatActivity(),
     WeekSwipeLayout.OnWeekSwipeListener {
 
     private lateinit var presenter: clsPresentadorReservaCita
-    private var doctorId: Int = 2
-    private var tipoAtencionId: Int = 1
-    private var doctorName: String = "Dra. Laura Méndez"
-    private var doctorSpecialty: String = "Cardiología"
-    private var doctorConsultorio: String = ""
-
     private lateinit var btnBack: View
     private lateinit var btnPreviousWeek: View
     private lateinit var btnNextWeek: View
+    private lateinit var txtInitials: TextView
+    private lateinit var txtDoctorName: TextView
+    private lateinit var txtSpecialtyLocation: TextView
+    private lateinit var radioGroupTipo: RadioGroup
+    private lateinit var radioFirstVisit: RadioButton
+    private lateinit var radioFollowUp: RadioButton
     private lateinit var weekSwipe: WeekSwipeLayout
     private lateinit var weekLabel: TextView
-    private var txtSpecialtyLocation: TextView? = null
     private lateinit var rvHorarios: RecyclerView
     private lateinit var horarioAdapter: HorarioAdapter
     private lateinit var skeletonLoading: View
-    private lateinit var groupTimes: View
-    private lateinit var radioGroupTipo: RadioGroup
     private lateinit var summaryText: TextView
     private lateinit var btnContinue: MaterialButton
 
     private var selectedDate: String = ""
     private var selectedHorario: Horario? = null
-    private var primeraCargaCompletada: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,96 +67,60 @@ class RecervarCitaActivity : AppCompatActivity(),
         }
 
         SessionManager.init(this)
-
         presenter = clsPresentadorReservaCita(this)
-        val passedDoctorId = intent.getIntExtra(EXTRA_DOCTOR_ID, -1)
-        if (passedDoctorId != -1) {
-            doctorId = passedDoctorId
-        }
-
-        val passedName = intent.getStringExtra(EXTRA_DOCTOR_NAME).orEmpty()
-        if (passedName.isNotBlank()) {
-            doctorName = passedName
-        }
-
-        val passedSpec = intent.getStringExtra(EXTRA_DOCTOR_SPECIALTY).orEmpty()
-        if (passedSpec.isNotBlank()) {
-            doctorSpecialty = passedSpec
-        }
-
-        val passedConsultorio = intent.getStringExtra(EXTRA_DOCTOR_CONSULTORIO).orEmpty()
-        if (passedConsultorio.isNotBlank()) {
-            doctorConsultorio = passedConsultorio
-        }
-
-        val tipoExtra = intent.getIntExtra(EXTRA_TIPO_ATENCION_ID, 1)
-        if (tipoExtra != -1) {
-            tipoAtencionId = tipoExtra
-        }
 
         inicializarVistas()
-        configurarEventos()
+        mostrarMedicoSeleccionado()
+        configurarListeners()
 
         selectedDate = weekSwipe.currentDateString
         actualizarEtiquetaSemana()
-        actualizarResumen()
-        cargarDisponibilidad()
     }
 
     override fun onResume() {
         super.onResume()
-        if (primeraCargaCompletada) {
-            selectedHorario = null
-            actualizarResumen()
-            cargarDisponibilidad()
-        }
-    }
-
-    override fun onDestroy() {
-        if (::presenter.isInitialized) {
-            presenter.cancelarSolicitudes()
-        }
-        super.onDestroy()
+        selectedHorario = null
+        actualizarResumen()
+        cargarDisponibilidad()
     }
 
     private fun inicializarVistas() {
         btnBack = findViewById(R.id.button_back)
         btnPreviousWeek = findViewById(R.id.button_previous_week)
         btnNextWeek = findViewById(R.id.button_next_week)
-
-        val txtInitials = findViewById<TextView>(R.id.txtDoctorInitials)
-        val txtName = findViewById<TextView>(R.id.txtDoctorName)
+        txtInitials = findViewById(R.id.txtDoctorInitials)
+        txtDoctorName = findViewById(R.id.txtDoctorName)
         txtSpecialtyLocation = findViewById(R.id.txtDoctorSpecialtyLocation)
-
-        if (txtInitials != null) {
-            txtInitials.text = generarIniciales(doctorName)
-        }
-        if (txtName != null) {
-            txtName.text = doctorName
-        }
-        actualizarSubtituloMedico()
-
+        radioGroupTipo = findViewById(R.id.group_appointment_type)
+        radioFirstVisit = findViewById(R.id.radio_first_visit)
+        radioFollowUp = findViewById(R.id.radio_follow_up)
         weekSwipe = findViewById(R.id.WeekSwipeLayout)
         weekLabel = findViewById(R.id.week_label)
         rvHorarios = findViewById(R.id.rvHorarios)
         skeletonLoading = findViewById(R.id.skeleton_loading)
-        groupTimes = findViewById(R.id.group_times)
-        radioGroupTipo = findViewById(R.id.group_appointment_type)
         summaryText = findViewById(R.id.selected_appointment_summary)
         btnContinue = findViewById(R.id.button_continue)
-
-        groupTimes.visibility = View.GONE
-        rvHorarios.visibility = View.GONE
-        skeletonLoading.visibility = View.VISIBLE
-
-        actualizarSombreadoTipoAtencion(radioGroupTipo.checkedRadioButtonId)
 
         horarioAdapter = HorarioAdapter(this, emptyList())
         rvHorarios.layoutManager = GridLayoutManager(this, 3)
         rvHorarios.adapter = horarioAdapter
     }
 
-    private fun configurarEventos() {
+    private fun mostrarMedicoSeleccionado() {
+        val nombreMedico = intent.getStringExtra(EXTRA_DOCTOR_NAME).orEmpty()
+        val especialidad = intent.getStringExtra(EXTRA_DOCTOR_SPECIALTY).orEmpty()
+        val consultorio = intent.getStringExtra(EXTRA_DOCTOR_CONSULTORIO).orEmpty()
+
+        txtInitials.text = generarIniciales(nombreMedico)
+        txtDoctorName.text = nombreMedico
+        txtSpecialtyLocation.text = if (consultorio.isEmpty()) {
+            especialidad
+        } else {
+            "$especialidad · $consultorio"
+        }
+    }
+
+    private fun configurarListeners() {
         btnBack.setOnClickListener(this)
         btnPreviousWeek.setOnClickListener(this)
         btnNextWeek.setOnClickListener(this)
@@ -185,8 +146,13 @@ class RecervarCitaActivity : AppCompatActivity(),
     }
 
     override fun onCheckedChanged(group: RadioGroup, checkedId: Int) {
-        tipoAtencionId = if (checkedId == R.id.radio_follow_up) 2 else 1
-        actualizarSombreadoTipoAtencion(checkedId)
+        if (checkedId == R.id.radio_follow_up) {
+            radioFirstVisit.setBackgroundResource(R.drawable.bg_option_default)
+            radioFollowUp.setBackgroundResource(R.drawable.bg_option_selected)
+        } else {
+            radioFirstVisit.setBackgroundResource(R.drawable.bg_option_selected)
+            radioFollowUp.setBackgroundResource(R.drawable.bg_option_default)
+        }
         selectedHorario = null
         actualizarResumen()
         cargarDisponibilidad()
@@ -204,6 +170,70 @@ class RecervarCitaActivity : AppCompatActivity(),
         actualizarEtiquetaSemana()
     }
 
+    private fun obtenerTipoAtencionId(): Int {
+        return if (radioGroupTipo.checkedRadioButtonId == R.id.radio_follow_up) 2 else 1
+    }
+
+    private fun cargarDisponibilidad() {
+        mostrarEsqueleto(true)
+        val idUsuario = if (SessionManager.usuarioId != -1) SessionManager.usuarioId else null
+        presenter.cargarDisponibilidad(
+            DisponibilidadRequest(
+                id_empleado = intent.getIntExtra(EXTRA_DOCTOR_ID, 0),
+                id_tipo_atencion = obtenerTipoAtencionId(),
+                fecha = selectedDate,
+                id_usuario = idUsuario
+            )
+        )
+    }
+
+    fun mostrarHorarios(horarios: List<Horario>, diasAtencion: List<Int>, mensaje: String) {
+        if (weekSwipe.setDoctorWorkingDays(diasAtencion.toSet()) && weekSwipe.tieneDiasDeAtencion()) {
+            selectedDate = weekSwipe.currentDateString
+            actualizarEtiquetaSemana()
+            cargarDisponibilidad()
+            return
+        }
+
+        actualizarEtiquetaSemana()
+        mostrarEsqueleto(false)
+        horarioAdapter.actualizarLista(horarios)
+
+        val consultorio = horarios.firstOrNull()?.consultorio.orEmpty()
+        if (consultorio.isNotEmpty()) {
+            val especialidad = intent.getStringExtra(EXTRA_DOCTOR_SPECIALTY).orEmpty()
+            txtSpecialtyLocation.text = "$especialidad · $consultorio"
+        }
+
+        var disponibles = 0
+        for (item in horarios) {
+            if (item.disponible) disponibles++
+        }
+
+        if (!weekSwipe.tieneDiasDeAtencion()) {
+            summaryText.text = "Este médico no tiene días de atención disponibles"
+        } else if (disponibles == 0) {
+            summaryText.text = if (mensaje.isEmpty()) {
+                "No hay horarios disponibles para esta fecha"
+            } else {
+                mensaje
+            }
+        } else {
+            actualizarResumen()
+        }
+    }
+
+    fun mostrarError(mensaje: String) {
+        mostrarEsqueleto(false)
+        horarioAdapter.actualizarLista(emptyList())
+        summaryText.text = mensaje
+    }
+
+    fun seleccionarHorario(horario: Horario) {
+        selectedHorario = horario
+        actualizarResumen()
+    }
+
     private fun abrirConfirmarCita() {
         val horario = selectedHorario
         if (horario == null) {
@@ -211,157 +241,40 @@ class RecervarCitaActivity : AppCompatActivity(),
             return
         }
 
-        val horaSlot = if (horario.hora.isNotEmpty()) horario.hora else horario.hora_inicio
-        val fechaHoraIso = "${selectedDate}T${horaSlot}:00"
+        val tipoAtencionId = obtenerTipoAtencionId()
         val tipoNombre = if (tipoAtencionId == 2) "Seguimiento · 20 min" else "Primera consulta · 30 min"
+        val horaSlot = if (horario.hora.isNotEmpty()) horario.hora else horario.hora_inicio
 
-        val intentConfirmacion = Intent(this, ConfirmarCitaActivity::class.java)
-            .putExtra(ConfirmarCitaActivity.EXTRA_DOCTOR_ID, doctorId)
+        val intentConfirmar = Intent(this, ConfirmarCitaActivity::class.java)
+            .putExtra(ConfirmarCitaActivity.EXTRA_DOCTOR_ID, intent.getIntExtra(EXTRA_DOCTOR_ID, 0))
             .putExtra(ConfirmarCitaActivity.EXTRA_TIPO_ATENCION_ID, tipoAtencionId)
-            .putExtra(ConfirmarCitaActivity.EXTRA_FECHA_HORA, fechaHoraIso)
-            .putExtra(ConfirmarCitaActivity.EXTRA_DOCTOR_NAME, doctorName)
-            .putExtra(ConfirmarCitaActivity.EXTRA_DOCTOR_SPECIALTY, doctorSpecialty)
+            .putExtra(ConfirmarCitaActivity.EXTRA_FECHA_HORA, "${selectedDate}T${horaSlot}:00")
+            .putExtra(ConfirmarCitaActivity.EXTRA_DOCTOR_NAME, intent.getStringExtra(EXTRA_DOCTOR_NAME).orEmpty())
+            .putExtra(ConfirmarCitaActivity.EXTRA_DOCTOR_SPECIALTY, intent.getStringExtra(EXTRA_DOCTOR_SPECIALTY).orEmpty())
             .putExtra(ConfirmarCitaActivity.EXTRA_TIPO_ATENCION_NOMBRE, tipoNombre)
-            .putExtra(ConfirmarCitaActivity.EXTRA_CONSULTORIO_ID, horario.id_consultorio ?: -1)
+            .putExtra(ConfirmarCitaActivity.EXTRA_CONSULTORIO_ID, horario.id_consultorio ?: 0)
             .putExtra(ConfirmarCitaActivity.EXTRA_CONSULTORIO_NOMBRE, horario.consultorio.orEmpty())
-        startActivity(intentConfirmacion)
+        startActivity(intentConfirmar)
     }
 
-    private fun actualizarSombreadoTipoAtencion(checkedId: Int) {
-        val radioFirst = findViewById<RadioButton>(R.id.radio_first_visit)
-        val radioFollow = findViewById<RadioButton>(R.id.radio_follow_up)
-        if (radioFirst != null && radioFollow != null) {
-            if (checkedId == R.id.radio_follow_up) {
-                radioFirst.setBackgroundResource(R.drawable.bg_option_default)
-                radioFollow.setBackgroundResource(R.drawable.bg_option_selected)
-            } else {
-                radioFirst.setBackgroundResource(R.drawable.bg_option_selected)
-                radioFollow.setBackgroundResource(R.drawable.bg_option_default)
-            }
+    private fun mostrarEsqueleto(cargando: Boolean) {
+        if (cargando) {
+            skeletonLoading.visibility = View.VISIBLE
+            rvHorarios.visibility = View.GONE
+            val anim = AlphaAnimation(0.25f, 0.85f)
+            anim.duration = 450
+            anim.repeatMode = Animation.REVERSE
+            anim.repeatCount = Animation.INFINITE
+            skeletonLoading.startAnimation(anim)
+        } else {
+            skeletonLoading.clearAnimation()
+            skeletonLoading.visibility = View.GONE
+            rvHorarios.visibility = View.VISIBLE
         }
-    }
-
-    private fun generarIniciales(nombre: String): String {
-        val crudos = nombre.trim().split("\\s+".toRegex())
-        val partes = ArrayList<String>()
-        for (parte in crudos) {
-            if (parte.isNotEmpty()) {
-                partes.add(parte)
-            }
-        }
-        if (partes.isEmpty()) {
-            return "MD"
-        }
-        val primera = partes[0][0].uppercaseChar()
-        val segunda = if (partes.size > 1) partes[partes.size - 1][0].uppercaseChar() else null
-        return if (segunda != null) "$primera$segunda" else "$primera"
     }
 
     private fun actualizarEtiquetaSemana() {
         weekLabel.text = weekSwipe.getWeekRangeLabel()
-    }
-
-    private fun cargarDisponibilidad() {
-        startSkeletonAnimation()
-        val usrId = if (SessionManager.usuarioId != -1) SessionManager.usuarioId else null
-        presenter.cargarDisponibilidad(doctorId, tipoAtencionId, selectedDate, usrId)
-    }
-
-    fun mostrarHorarios(
-        horarios: List<Horario>,
-        diasAtencion: List<Int> = emptyList(),
-        mensajeApi: String? = null
-    ) {
-        val fechaCambio = weekSwipe.setDoctorWorkingDays(diasAtencion.toSet())
-        actualizarEtiquetaSemana()
-
-        if (fechaCambio && weekSwipe.tieneDiasDeAtencion()) {
-            selectedDate = weekSwipe.currentDateString
-            selectedHorario = null
-            actualizarResumen()
-            cargarDisponibilidad()
-            return
-        }
-
-        primeraCargaCompletada = true
-        stopSkeletonAnimation()
-        horarioAdapter.updateData(horarios)
-
-        val consultorioApi = horarios.firstOrNull { !it.consultorio.isNullOrBlank() }?.consultorio.orEmpty()
-        if (consultorioApi.isNotBlank()) {
-            doctorConsultorio = consultorioApi
-            actualizarSubtituloMedico()
-        }
-
-        var disponibles = 0
-        for (item in horarios) {
-            if (item.disponible) {
-                disponibles++
-            }
-        }
-
-        if (!weekSwipe.tieneDiasDeAtencion()) {
-            summaryText.text = "Este médico no tiene días de atención disponibles"
-        } else if (horarios.isEmpty() || disponibles == 0) {
-            summaryText.text = if (!mensajeApi.isNullOrBlank()) {
-                mensajeApi
-            } else {
-                "No hay horarios disponibles para esta fecha"
-            }
-        } else {
-            actualizarResumen()
-        }
-    }
-
-    fun mostrarError(msg: String, diasAtencion: List<Int> = emptyList()) {
-        if (diasAtencion.isNotEmpty()) {
-            val fechaCambio = weekSwipe.setDoctorWorkingDays(diasAtencion.toSet())
-            actualizarEtiquetaSemana()
-            if (fechaCambio) {
-                selectedDate = weekSwipe.currentDateString
-                selectedHorario = null
-                actualizarResumen()
-                cargarDisponibilidad()
-                return
-            }
-        }
-        primeraCargaCompletada = true
-        stopSkeletonAnimation()
-        horarioAdapter.updateData(emptyList())
-        summaryText.text = msg
-    }
-
-    private fun startSkeletonAnimation() {
-        skeletonLoading.visibility = View.VISIBLE
-        rvHorarios.visibility = View.GONE
-        val anim = AlphaAnimation(0.25f, 0.85f)
-        anim.duration = 450
-        anim.repeatMode = Animation.REVERSE
-        anim.repeatCount = Animation.INFINITE
-        skeletonLoading.startAnimation(anim)
-    }
-
-    private fun stopSkeletonAnimation() {
-        skeletonLoading.clearAnimation()
-        skeletonLoading.visibility = View.GONE
-        rvHorarios.visibility = View.VISIBLE
-    }
-
-    fun seleccionarHorario(horario: Horario) {
-        selectedHorario = horario
-        if (!horario.consultorio.isNullOrBlank()) {
-            doctorConsultorio = horario.consultorio
-            actualizarSubtituloMedico()
-        }
-        actualizarResumen()
-    }
-
-    private fun actualizarSubtituloMedico() {
-        txtSpecialtyLocation?.text = if (doctorConsultorio.isNotBlank()) {
-            "$doctorSpecialty · $doctorConsultorio"
-        } else {
-            doctorSpecialty
-        }
     }
 
     private fun actualizarResumen() {
@@ -370,24 +283,24 @@ class RecervarCitaActivity : AppCompatActivity(),
             summaryText.text = "Selecciona una fecha y hora para continuar"
             return
         }
-
-        val fechaBonita = formatearFechaCorta(selectedDate)
         val horaTexto = if (horario.hora.isNotEmpty()) horario.hora else horario.hora_inicio
-        val tipoTexto = if (tipoAtencionId == 2) "Seguimiento" else "Primera consulta"
-        summaryText.text = "$fechaBonita · $horaTexto · $tipoTexto"
+        val tipoTexto = if (obtenerTipoAtencionId() == 2) "Seguimiento" else "Primera consulta"
+        summaryText.text = "${formatearFechaCorta(selectedDate)} · $horaTexto · $tipoTexto"
+    }
+
+    private fun generarIniciales(nombre: String): String {
+        val limpio = nombre.trim()
+        if (limpio.isEmpty()) return "MD"
+        val partes = limpio.split("\\s+".toRegex())
+        val primera = partes.first()[0].uppercaseChar()
+        return if (partes.size > 1) "$primera${partes.last()[0].uppercaseChar()}" else "$primera"
     }
 
     private fun formatearFechaCorta(fechaIso: String): String {
         return try {
-            val parser = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-            val date = parser.parse(fechaIso) ?: return fechaIso
-            val formatter = SimpleDateFormat("EEE d MMM", Locale("es", "MX"))
-            val formateado = formatter.format(date).replace(".", "")
-            if (formateado.isNotEmpty()) {
-                formateado.substring(0, 1).uppercase(Locale("es", "MX")) + formateado.substring(1)
-            } else {
-                formateado
-            }
+            val fecha = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(fechaIso) ?: return fechaIso
+            val texto = SimpleDateFormat("EEE d MMM", Locale("es", "MX")).format(fecha).replace(".", "")
+            texto.substring(0, 1).uppercase(Locale("es", "MX")) + texto.substring(1)
         } catch (_: Exception) {
             fechaIso
         }
@@ -395,7 +308,7 @@ class RecervarCitaActivity : AppCompatActivity(),
 
     private class HorarioAdapter(
         private val activity: RecervarCitaActivity,
-        private var items: List<Horario>
+        private var lista: List<Horario>
     ) : RecyclerView.Adapter<HorarioAdapter.HorarioViewHolder>(), View.OnClickListener {
 
         private var selectedPosition: Int = -1
@@ -412,10 +325,8 @@ class RecervarCitaActivity : AppCompatActivity(),
         }
 
         override fun onBindViewHolder(holder: HorarioViewHolder, position: Int) {
-            val horario = items[position]
-            val isSelected = position == selectedPosition
-            val horaTexto = if (horario.hora.isNotEmpty()) horario.hora else horario.hora_inicio
-            holder.tvHora.text = horaTexto
+            val horario = lista[position]
+            holder.tvHora.text = if (horario.hora.isNotEmpty()) horario.hora else horario.hora_inicio
 
             if (!horario.disponible) {
                 holder.view.alpha = 0.45f
@@ -423,9 +334,7 @@ class RecervarCitaActivity : AppCompatActivity(),
                 holder.view.isClickable = false
                 holder.btnSelect.isEnabled = false
                 holder.tvHora.paintFlags = holder.tvHora.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-                holder.tvHora.setTextColor(
-                    ContextCompat.getColor(holder.view.context, R.color.text_secondary)
-                )
+                holder.tvHora.setTextColor(ContextCompat.getColor(holder.view.context, R.color.text_secondary))
                 holder.view.setBackgroundResource(R.drawable.bg_time_default)
                 holder.view.tag = null
                 holder.view.setOnClickListener(null)
@@ -434,18 +343,13 @@ class RecervarCitaActivity : AppCompatActivity(),
                 holder.view.isEnabled = true
                 holder.view.isClickable = true
                 holder.btnSelect.isEnabled = true
-                holder.tvHora.paintFlags =
-                    holder.tvHora.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                holder.tvHora.paintFlags = holder.tvHora.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
 
-                if (isSelected) {
-                    holder.tvHora.setTextColor(
-                        ContextCompat.getColor(holder.view.context, R.color.on_brand)
-                    )
+                if (position == selectedPosition) {
+                    holder.tvHora.setTextColor(ContextCompat.getColor(holder.view.context, R.color.on_brand))
                     holder.view.setBackgroundResource(R.drawable.bg_time_selected)
                 } else {
-                    holder.tvHora.setTextColor(
-                        ContextCompat.getColor(holder.view.context, R.color.text_primary)
-                    )
+                    holder.tvHora.setTextColor(ContextCompat.getColor(holder.view.context, R.color.text_primary))
                     holder.view.setBackgroundResource(R.drawable.bg_time_default)
                 }
 
@@ -457,27 +361,19 @@ class RecervarCitaActivity : AppCompatActivity(),
         override fun onClick(view: View) {
             val holder = view.tag as? HorarioViewHolder ?: return
             val pos = holder.bindingAdapterPosition
-            if (pos == RecyclerView.NO_POSITION || pos >= items.size) {
-                return
-            }
-            val horario = items[pos]
-            if (!horario.disponible) {
-                return
-            }
+            if (pos == RecyclerView.NO_POSITION) return
 
-            val prev = selectedPosition
+            val anterior = selectedPosition
             selectedPosition = pos
-            if (prev != RecyclerView.NO_POSITION) {
-                notifyItemChanged(prev)
-            }
+            if (anterior != RecyclerView.NO_POSITION) notifyItemChanged(anterior)
             notifyItemChanged(selectedPosition)
-            activity.seleccionarHorario(horario)
+            activity.seleccionarHorario(lista[pos])
         }
 
-        override fun getItemCount(): Int = items.size
+        override fun getItemCount(): Int = lista.size
 
-        fun updateData(newItems: List<Horario>) {
-            items = newItems
+        fun actualizarLista(nuevaLista: List<Horario>) {
+            lista = nuevaLista
             selectedPosition = -1
             notifyDataSetChanged()
         }
