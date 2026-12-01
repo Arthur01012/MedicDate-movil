@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -19,9 +18,10 @@ class CitaConfirmadaActivity : AppCompatActivity(),
     View.OnClickListener {
 
     private lateinit var presenter: clsPresentadorCitaConfirmada
+    private lateinit var tvDetails: TextView
+    private lateinit var tvDateLocation: TextView
     private lateinit var btnViewAppointments: MaterialButton
     private lateinit var btnBackHome: MaterialButton
-    private var idCita: Int = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,45 +33,35 @@ class CitaConfirmadaActivity : AppCompatActivity(),
             insets
         }
 
-        idCita = intent.getIntExtra(EXTRA_ID_CITA, -1)
-        val doctorName = intent.getStringExtra(EXTRA_DOCTOR_NAME).orEmpty()
-        val doctorSpecialty = intent.getStringExtra(EXTRA_DOCTOR_SPECIALTY).orEmpty()
-        val tipoAtencionNombre = intent.getStringExtra(EXTRA_TIPO_ATENCION_NOMBRE).orEmpty()
-        val fechaHora = intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty()
-        val consultorioNombre = intent.getStringExtra(EXTRA_CONSULTORIO_NOMBRE).orEmpty()
-
-        val nombreDoctorFinal = if (doctorName.isNotBlank()) doctorName else "Dra. Laura Méndez"
-        val tipoFinal = if (tipoAtencionNombre.isNotBlank()) tipoAtencionNombre else "Consulta médica"
-
-        val tvDetails = findViewById<TextView>(R.id.success_appointment_details)
-        val tvDateLocation = findViewById<TextView>(R.id.success_appointment_date_location)
-
-        tvDetails.text = if (doctorSpecialty.isNotBlank()) {
-            "$doctorSpecialty · $nombreDoctorFinal"
-        } else {
-            "$tipoFinal · $nombreDoctorFinal"
-        }
-
-        if (fechaHora.isNotEmpty()) {
-            val sufijo = if (consultorioNombre.isNotBlank()) {
-                "$consultorioNombre · Cita #$idCita"
-            } else {
-                "Cita #$idCita"
-            }
-            tvDateLocation.text = "${formatearFechaCorta(fechaHora)} · $sufijo"
-        } else {
-            tvDateLocation.text = "Cita ID: #$idCita"
-        }
-
-        presenter = clsPresentadorCitaConfirmada(this)
-        if (idCita != -1) {
-            presenter.mostrarCita(idCita)
-        }
-
+        tvDetails = findViewById(R.id.success_appointment_details)
+        tvDateLocation = findViewById(R.id.success_appointment_date_location)
         btnViewAppointments = findViewById(R.id.button_view_appointments)
         btnBackHome = findViewById(R.id.button_back_home)
+
         btnViewAppointments.setOnClickListener(this)
         btnBackHome.setOnClickListener(this)
+
+        presenter = clsPresentadorCitaConfirmada(this)
+        presenter.iniciar()
+    }
+
+    fun mostrarResumenConfirmacion() {
+        val idCita = intent.getIntExtra(EXTRA_ID_CITA, 0)
+        val nombreMedico = intent.getStringExtra(EXTRA_DOCTOR_NAME).orEmpty()
+        val especialidad = intent.getStringExtra(EXTRA_DOCTOR_SPECIALTY).orEmpty()
+        val tipoAtencion = intent.getStringExtra(EXTRA_TIPO_ATENCION_NOMBRE).orEmpty()
+        val fechaHora = intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty()
+        val consultorio = intent.getStringExtra(EXTRA_CONSULTORIO_NOMBRE).orEmpty()
+
+        val encabezado = if (especialidad.isEmpty()) tipoAtencion else especialidad
+        tvDetails.text = "$encabezado · $nombreMedico"
+
+        val ubicacion = if (consultorio.isEmpty()) {
+            "Cita #$idCita"
+        } else {
+            "$consultorio · Cita #$idCita"
+        }
+        tvDateLocation.text = "${formatearFechaCorta(fechaHora)} · $ubicacion"
     }
 
     override fun onClick(view: View) {
@@ -88,25 +78,12 @@ class CitaConfirmadaActivity : AppCompatActivity(),
         finish()
     }
 
-    fun mostrarDetalleId(id: Int) {
-        // Actualizado mediante los extras de la cita confirmada
-    }
-
-    fun mostrarError(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
-    }
-
     private fun formatearFechaCorta(fechaHoraIso: String): String {
         return try {
-            val isoParser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US)
-            val date = isoParser.parse(fechaHoraIso) ?: return fechaHoraIso
-            val formatter = SimpleDateFormat("EEE d MMM · HH:mm", Locale("es", "MX"))
-            val formateado = formatter.format(date).replace(".", "")
-            if (formateado.isNotEmpty()) {
-                formateado.substring(0, 1).uppercase(Locale("es", "MX")) + formateado.substring(1)
-            } else {
-                formateado
-            }
+            val fecha = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).parse(fechaHoraIso)
+                ?: return fechaHoraIso
+            val texto = SimpleDateFormat("EEE d MMM · HH:mm", Locale("es", "MX")).format(fecha).replace(".", "")
+            texto.substring(0, 1).uppercase(Locale("es", "MX")) + texto.substring(1)
         } catch (_: Exception) {
             fechaHoraIso
         }

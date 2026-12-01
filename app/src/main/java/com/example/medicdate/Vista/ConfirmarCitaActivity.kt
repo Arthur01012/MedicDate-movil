@@ -36,16 +36,6 @@ class ConfirmarCitaActivity : AppCompatActivity(),
     private lateinit var txtDateTime: TextView
     private lateinit var txtClinicLocation: TextView
 
-    private var doctorId: Int = -1
-    private var tipoAtencionId: Int = -1
-    private var consultorioId: Int = -1
-    private var fechaHora: String = ""
-    private var doctorName: String = ""
-    private var doctorSpecialty: String = ""
-    private var tipoAtencionNombre: String = ""
-    private var consultorioNombre: String = ""
-    private var enviandoReserva: Boolean = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -57,34 +47,11 @@ class ConfirmarCitaActivity : AppCompatActivity(),
         }
 
         SessionManager.init(this)
-
         presenter = clsPresentadorConfirmarCita(this)
-        doctorId = intent.getIntExtra(EXTRA_DOCTOR_ID, -1)
-        tipoAtencionId = intent.getIntExtra(EXTRA_TIPO_ATENCION_ID, -1)
-        consultorioId = intent.getIntExtra(EXTRA_CONSULTORIO_ID, -1)
-        fechaHora = intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty()
-        doctorName = intent.getStringExtra(EXTRA_DOCTOR_NAME).orEmpty()
-        doctorSpecialty = intent.getStringExtra(EXTRA_DOCTOR_SPECIALTY).orEmpty()
-        tipoAtencionNombre = intent.getStringExtra(EXTRA_TIPO_ATENCION_NOMBRE).orEmpty()
-        consultorioNombre = intent.getStringExtra(EXTRA_CONSULTORIO_NOMBRE).orEmpty()
-
-        if (doctorName.isBlank()) {
-            doctorName = "Doctor"
-        }
-        if (tipoAtencionNombre.isBlank()) {
-            tipoAtencionNombre = "Consulta médica"
-        }
 
         inicializarVistas()
         configurarListeners()
         mostrarResumenCita()
-    }
-
-    override fun onDestroy() {
-        if (::presenter.isInitialized) {
-            presenter.cancelarSolicitudes()
-        }
-        super.onDestroy()
     }
 
     private fun inicializarVistas() {
@@ -108,17 +75,21 @@ class ConfirmarCitaActivity : AppCompatActivity(),
     }
 
     private fun mostrarResumenCita() {
-        txtDoctorName.text = doctorName
-        txtAppointmentDetails.text = if (doctorSpecialty.isNotBlank()) {
-            "$doctorSpecialty · $tipoAtencionNombre"
+        val especialidad = intent.getStringExtra(EXTRA_DOCTOR_SPECIALTY).orEmpty()
+        val tipoAtencion = intent.getStringExtra(EXTRA_TIPO_ATENCION_NOMBRE).orEmpty()
+        val consultorio = intent.getStringExtra(EXTRA_CONSULTORIO_NOMBRE).orEmpty()
+
+        txtDoctorName.text = intent.getStringExtra(EXTRA_DOCTOR_NAME).orEmpty()
+        txtAppointmentDetails.text = if (especialidad.isEmpty()) {
+            tipoAtencion
         } else {
-            tipoAtencionNombre
+            "$especialidad · $tipoAtencion"
         }
-        txtDateTime.text = formatearFechaHoraBonita(fechaHora)
-        txtClinicLocation.text = if (consultorioNombre.isNotBlank()) {
-            "$consultorioNombre · Centro Médico Sagrado Corazón"
-        } else {
+        txtDateTime.text = formatearFechaHora(intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty())
+        txtClinicLocation.text = if (consultorio.isEmpty()) {
             "Centro Médico Sagrado Corazón"
+        } else {
+            "$consultorio · Centro Médico Sagrado Corazón"
         }
     }
 
@@ -132,108 +103,78 @@ class ConfirmarCitaActivity : AppCompatActivity(),
     }
 
     private fun confirmar() {
-        if (enviandoReserva) {
-            return
-        }
-
-        val currentUsuarioId = SessionManager.usuarioId
-        if (currentUsuarioId == -1) {
+        val idUsuario = SessionManager.usuarioId
+        if (idUsuario == -1) {
             mostrarError("Debes iniciar sesión para confirmar una cita.")
-            val intentLogin = Intent(this, LoginActivity::class.java)
-            startActivity(intentLogin)
+            startActivity(Intent(this, LoginActivity::class.java))
             return
         }
 
-        ocultarConflictoHorario()
-
-        val request = ReservaRequest(
-            id_usuario = currentUsuarioId,
-            id_empleado = if (doctorId != -1) doctorId else null,
-            id_tipo_atencion = if (tipoAtencionId != -1) tipoAtencionId else 1,
-            inicio = fechaHora,
-            id_consultorio = if (consultorioId != -1) consultorioId else null
+        val idConsultorio = intent.getIntExtra(EXTRA_CONSULTORIO_ID, 0)
+        presenter.reservarCita(
+            ReservaRequest(
+                id_usuario = idUsuario,
+                id_empleado = intent.getIntExtra(EXTRA_DOCTOR_ID, 0),
+                id_tipo_atencion = intent.getIntExtra(EXTRA_TIPO_ATENCION_ID, 1),
+                inicio = intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty(),
+                id_consultorio = if (idConsultorio > 0) idConsultorio else null
+            )
         )
-        presenter.reservarCita(request)
     }
 
     fun mostrarCargando(cargando: Boolean) {
-        enviandoReserva = cargando
         btnConfirmar.isEnabled = !cargando
         btnCambiarHorario.isEnabled = !cargando
-        btnConfirmar.text = if (cargando) {
-            "Confirmando..."
-        } else {
-            getString(R.string.confirm_appointment)
-        }
+        btnConfirmar.text = if (cargando) "Confirmando..." else getString(R.string.confirm_appointment)
     }
 
-    fun mostrarConflictoHorario(msg: String) {
-        val mensajeFinal = if (msg.isNotBlank()) {
-            msg
-        } else {
-            getString(R.string.conflict_message)
+    fun mostrarConflictoHorario() {
+        val texto = getString(R.string.conflict_message)
+        val spannable = SpannableString(texto)
+        val punto = texto.indexOf('.')
+        if (punto > 0) {
+            spannable.setSpan(
+                StyleSpan(Typeface.BOLD),
+                0,
+                punto + 1,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
         }
-
-        conflictMessageText.text = formatearMensajeConflicto(mensajeFinal)
+        conflictMessageText.text = spannable
         conflictContainer.visibility = View.VISIBLE
         btnConfirmar.visibility = View.GONE
         btnCambiarHorario.visibility = View.GONE
         btnElegirOtroHorario.visibility = View.VISIBLE
     }
 
-    private fun ocultarConflictoHorario() {
-        conflictContainer.visibility = View.GONE
-        btnConfirmar.visibility = View.VISIBLE
-        btnCambiarHorario.visibility = View.VISIBLE
-        btnElegirOtroHorario.visibility = View.GONE
+    fun mostrarError(mensaje: String) {
+        Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
     }
 
-    private fun formatearMensajeConflicto(mensaje: String): CharSequence {
-        val spannable = SpannableString(mensaje)
-        val indicePunto = mensaje.indexOf('.')
-        val finNegrita = if (indicePunto > 0) indicePunto + 1 else mensaje.length
-        spannable.setSpan(
-            StyleSpan(Typeface.BOLD),
-            0,
-            finNegrita,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        return spannable
-    }
-
-    fun mostrarError(msg: String) {
-        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
-    }
-
-    fun irAConfirmada(idCita: Int, consultorioConfirmado: String? = null) {
-        val consultorioFinal = if (!consultorioConfirmado.isNullOrBlank()) {
-            consultorioConfirmado
+    fun irAConfirmada(idCita: Int, consultorioConfirmado: String) {
+        val consultorioFinal = if (consultorioConfirmado.isEmpty()) {
+            intent.getStringExtra(EXTRA_CONSULTORIO_NOMBRE).orEmpty()
         } else {
-            consultorioNombre
+            consultorioConfirmado
         }
 
         val intentConfirmada = Intent(this, CitaConfirmadaActivity::class.java)
             .putExtra(CitaConfirmadaActivity.EXTRA_ID_CITA, idCita)
-            .putExtra(CitaConfirmadaActivity.EXTRA_DOCTOR_NAME, doctorName)
-            .putExtra(CitaConfirmadaActivity.EXTRA_DOCTOR_SPECIALTY, doctorSpecialty)
-            .putExtra(CitaConfirmadaActivity.EXTRA_TIPO_ATENCION_NOMBRE, tipoAtencionNombre)
-            .putExtra(CitaConfirmadaActivity.EXTRA_FECHA_HORA, fechaHora)
+            .putExtra(CitaConfirmadaActivity.EXTRA_DOCTOR_NAME, intent.getStringExtra(EXTRA_DOCTOR_NAME).orEmpty())
+            .putExtra(CitaConfirmadaActivity.EXTRA_DOCTOR_SPECIALTY, intent.getStringExtra(EXTRA_DOCTOR_SPECIALTY).orEmpty())
+            .putExtra(CitaConfirmadaActivity.EXTRA_TIPO_ATENCION_NOMBRE, intent.getStringExtra(EXTRA_TIPO_ATENCION_NOMBRE).orEmpty())
+            .putExtra(CitaConfirmadaActivity.EXTRA_FECHA_HORA, intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty())
             .putExtra(CitaConfirmadaActivity.EXTRA_CONSULTORIO_NOMBRE, consultorioFinal)
         startActivity(intentConfirmada)
         finish()
     }
 
-    private fun formatearFechaHoraBonita(fechaHoraIso: String): String {
+    private fun formatearFechaHora(fechaHoraIso: String): String {
         return try {
-            val isoParser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US)
-            val date = isoParser.parse(fechaHoraIso) ?: return fechaHoraIso
-            val formatter = SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy · HH:mm", Locale("es", "MX"))
-            val formateado = formatter.format(date)
-            if (formateado.isNotEmpty()) {
-                formateado.substring(0, 1).uppercase(Locale("es", "MX")) + formateado.substring(1)
-            } else {
-                formateado
-            }
+            val fecha = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).parse(fechaHoraIso)
+                ?: return fechaHoraIso
+            val texto = SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy · HH:mm", Locale("es", "MX")).format(fecha)
+            texto.substring(0, 1).uppercase(Locale("es", "MX")) + texto.substring(1)
         } catch (_: Exception) {
             fechaHoraIso
         }
