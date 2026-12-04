@@ -32,8 +32,7 @@
         android:gravity="center"
         android:paddingBottom="6dp"
         android:textColor="@color/azul"
-        android:textSize="11sp"
-        app:layout_constraintStart_toStartOf="parent"
+        android:textSize="11sp"        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/txtDia"
         tools:text="NOV" />
 
