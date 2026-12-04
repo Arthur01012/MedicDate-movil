@@ -14,6 +14,7 @@ import com.example.medicdate.R
 
 class CuentaActivity : AppCompatActivity() {
     private lateinit var presenter: clsPresentadorCuenta
+    private lateinit var txtIniciales: TextView
     private lateinit var txtNombre: TextView
     private lateinit var txtCorreo: TextView
     private lateinit var txtDatosPersonales: TextView
@@ -28,8 +29,8 @@ class CuentaActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-9
 
+        txtIniciales = findViewById(R.id.txtIniciales)
         txtNombre = findViewById(R.id.txtNombre)
         txtCorreo = findViewById(R.id.txtCorreo)
         txtDatosPersonales = findViewById(R.id.txtDatosPersonales)
@@ -39,6 +40,17 @@ class CuentaActivity : AppCompatActivity() {
 
         btnCerrarSesion.setOnClickListener(this::ejecutarCerrarSesion)
         txtDatosPersonales.setOnClickListener(this::irADatosPersonales)
+        findViewById<TextView>(R.id.txtNavExplorar).setOnClickListener {
+            val intent = Intent(this, ExplorarActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            startActivity(intent)
+        }
+        findViewById<TextView>(R.id.txtNavCitas).setOnClickListener {
+            val intent = Intent(this, MisCitasActivity::class.java)
+            intent.putExtra("ID_USUARIO", this.intent.getIntExtra("ID_USUARIO", 0))
+            startActivity(intent)
+            finish()
+        }
     }
 
     override fun onResume()
@@ -61,6 +73,8 @@ class CuentaActivity : AppCompatActivity() {
 
     fun mostrarCuenta(nombre: String, correo: String)
     {
+        val partes = nombre.trim().split(" ")
+        txtIniciales.text = (partes[0].take(1) + (if (partes.size > 1) partes[1].take(1) else "")).uppercase()
         txtNombre.text = nombre
         txtCorreo.text = correo
     }

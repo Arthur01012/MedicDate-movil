@@ -40,7 +40,7 @@ class clsPresentadorMisCitas(private val vista: MisCitasActivity) {
     fun mostrarProximas()
     {
         // La mas cercana primero
-        val lista = citas.filter { it.tipo == "proxima" }.sortedBy { it.fecha + it.hora }
+        val lista = citas.filter { modelo.esProxima(it) }.sortedBy { it.fecha + it.hora }
         vista.marcarPestana(true)
         if (lista.isEmpty())
         {
@@ -54,7 +54,7 @@ class clsPresentadorMisCitas(private val vista: MisCitasActivity) {
 
     fun mostrarHistorial()
     {
-        val lista = citas.filter { it.tipo == "historial" }
+        val lista = citas.filter { !modelo.esProxima(it) }
         vista.marcarPestana(false)
         if (lista.isEmpty())
         {

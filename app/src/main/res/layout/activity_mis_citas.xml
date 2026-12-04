@@ -39,6 +39,7 @@
         android:id="@+id/txtHistorial"
         android:layout_width="0dp"
         android:layout_height="40dp"
+        android:layout_marginStart="8dp"
         android:layout_marginEnd="24dp"
         android:gravity="center"
         android:text="Historial"
@@ -53,7 +54,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="16dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/barraInferior"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/txtProximas" />
@@ -66,10 +67,63 @@
         android:textColor="@color/texto_secundario"
         android:textSize="16sp"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/barraInferior"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/txtProximas"
         tools:text="No tienes citas próximas" />
+
+    <LinearLayout
+        android:id="@+id/barraInferior"
+        android:layout_width="0dp"
+        android:layout_height="64dp"
+        android:background="@drawable/bg_nav_inferior"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <TextView
+            android:id="@+id/txtNavExplorar"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Explorar"
+            android:textColor="#737373"
+            android:textSize="11sp"
+            android:drawableTop="@drawable/ic_nav_explorar"
+            android:drawableTint="#737373"
+            android:drawablePadding="4dp" />
+
+        <TextView
+            android:id="@+id/txtNavCitas"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Citas"
+            android:textColor="#0B5FA5"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:drawableTop="@drawable/ic_nav_citas"
+            android:drawableTint="#0B5FA5"
+            android:drawablePadding="4dp" />
+
+        <TextView
+            android:id="@+id/txtNavCuenta"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Cuenta"
+            android:textColor="#737373"
+            android:textSize="11sp"
+            android:drawableTop="@drawable/ic_nav_cuenta"
+            android:drawableTint="#737373"
+            android:drawablePadding="4dp" />
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -12,7 +12,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.medicdate.Adaptador.EspecialidadAdapter
@@ -63,6 +62,11 @@ class ExplorarActivity : AppCompatActivity() {
         presenter.cargarExplorar(idPaciente)
     }
 
+    override fun onStart() {
+        super.onStart()
+        presenter.cargarProximaCita(idUsuario)
+    }
+
     private fun inicializarVistas() {
         txtSaludo = findViewById(R.id.txtSaludo)
         edtBuscar = findViewById(R.id.edtBuscar)
@@ -79,7 +83,7 @@ class ExplorarActivity : AppCompatActivity() {
             intent.putExtra("NOMBRE_ESPECIALIDAD", especialidad.nombre)
             startActivity(intent)
         }
-        rvEspecialidades.layoutManager = GridLayoutManager(this, 2)
+        rvEspecialidades.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         rvEspecialidades.adapter = especialidadAdapter
 
         medicoAdapter = MedicoExplorarAdapter(emptyList()) { medico ->
@@ -87,7 +91,7 @@ class ExplorarActivity : AppCompatActivity() {
             intent.putExtra("doctorId", medico.idEmpleado)
             intent.putExtra("doctorName", medico.nombre)
             intent.putExtra("doctorSpecialty", medico.especialidades)
-            intent.putExtra("tipoAtencionId", 1)
+            intent.putExtra(RecervarCitaActivity.EXTRA_ID_ESPECIALIDAD, presenter.buscarIdEspecialidad(medico.especialidades))
             startActivity(intent)
         }
         rvMedicos.layoutManager = LinearLayoutManager(this)
@@ -103,27 +107,30 @@ class ExplorarActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) = Unit
         })
 
-        // Barra inferior de tu layout activity_explorar.xml (3 TextView dentro del segundo LinearLayout)
-        val contenedorPrincipal = findViewById<LinearLayout>(R.id.main)
-        val barraInferior = contenedorPrincipal.getChildAt(1) as? LinearLayout
-        if (barraInferior != null && barraInferior.childCount >= 3) {
-            val tvExplorar = barraInferior.getChildAt(0) as TextView
-            val tvCitas = barraInferior.getChildAt(1) as TextView
-            val tvCuenta = barraInferior.getChildAt(2) as TextView
+        val tvExplorar = findViewById<TextView>(R.id.txtNavExplorar)
+        val tvCitas = findViewById<TextView>(R.id.txtNavCitas)
+        val tvCuenta = findViewById<TextView>(R.id.txtNavCuenta)
 
-            tvExplorar.setOnClickListener {
-                presenter.cargarExplorar(idPaciente)
-            }
+        findViewById<LinearLayout>(R.id.cardProximaCita).setOnClickListener {
+            val intent = Intent(this, MisCitasActivity::class.java)
+            intent.putExtra("ID_USUARIO", idUsuario)
+            startActivity(intent)
+        }
 
-            tvCitas.setOnClickListener {
-                Toast.makeText(this, "Pantalla de Citas pendiente", Toast.LENGTH_SHORT).show()
-            }
+        tvExplorar.setOnClickListener {
+            presenter.cargarExplorar(idPaciente)
+        }
 
-            tvCuenta.setOnClickListener {
-                val intent = Intent(this, CuentaActivity::class.java)
-                intent.putExtra("ID_USUARIO", if (idUsuario != 0) idUsuario else idPaciente)
-                startActivity(intent)
-            }
+        tvCitas.setOnClickListener {
+            val intent = Intent(this, MisCitasActivity::class.java)
+            intent.putExtra("ID_USUARIO", idUsuario)
+            startActivity(intent)
+        }
+
+        tvCuenta.setOnClickListener {
+            val intent = Intent(this, CuentaActivity::class.java)
+            intent.putExtra("ID_USUARIO", if (idUsuario != 0) idUsuario else idPaciente)
+            startActivity(intent)
         }
     }
 

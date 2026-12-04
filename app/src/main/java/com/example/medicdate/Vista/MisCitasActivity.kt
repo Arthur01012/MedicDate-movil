@@ -57,6 +57,17 @@ class MisCitasActivity : AppCompatActivity() {
                 presenter.mostrarHistorial()
             }
         })
+        findViewById<TextView>(R.id.txtNavExplorar).setOnClickListener {
+            val intent = Intent(this, ExplorarActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            startActivity(intent)
+        }
+        findViewById<TextView>(R.id.txtNavCuenta).setOnClickListener {
+            val intent = Intent(this, CuentaActivity::class.java)
+            intent.putExtra("ID_USUARIO", this.intent.getIntExtra("ID_USUARIO", 0))
+            startActivity(intent)
+            finish()
+        }
     }
 
     override fun onStart() {
@@ -68,8 +79,8 @@ class MisCitasActivity : AppCompatActivity() {
     {
         val azul = ContextCompat.getColor(this, R.color.azul)
         val gris = ContextCompat.getColor(this, R.color.texto_secundario)
-        txtProximas.setBackgroundResource(if (proximas) R.drawable.bg_input else R.drawable.bg_card)
-        txtHistorial.setBackgroundResource(if (proximas) R.drawable.bg_card else R.drawable.bg_input)
+        txtProximas.setBackgroundResource(if (proximas) R.drawable.bg_chip else R.drawable.bg_card)
+        txtHistorial.setBackgroundResource(if (proximas) R.drawable.bg_card else R.drawable.bg_chip)
         txtProximas.setTextColor(if (proximas) azul else gris)
         txtHistorial.setTextColor(if (proximas) gris else azul)
     }

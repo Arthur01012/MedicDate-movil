@@ -56,6 +56,9 @@ class RecervarCitaActivity : AppCompatActivity(),
     private var selectedDate: String = ""
     private var selectedHorario: Horario? = null
 
+    // Tipos de atencion de la especialidad: id, nombre y minutos (segun la tabla tipo_atencion)
+    private var tipos: List<Triple<Int, String, Int>> = emptyList()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -70,6 +73,13 @@ class RecervarCitaActivity : AppCompatActivity(),
         presenter = clsPresentadorReservaCita(this)
 
         inicializarVistas()
+        tipos = tiposDeEspecialidad(intent.getIntExtra(EXTRA_ID_ESPECIALIDAD, 0))
+        if (tipos.isEmpty()) {
+            Toast.makeText(this, "No hay tipos de atención para esta especialidad", Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
+        mostrarTipos()
         mostrarMedicoSeleccionado()
         configurarListeners()
 
@@ -170,8 +180,38 @@ class RecervarCitaActivity : AppCompatActivity(),
         actualizarEtiquetaSemana()
     }
 
+    private fun tiposDeEspecialidad(idEspecialidad: Int): List<Triple<Int, String, Int>> {
+        return when (idEspecialidad) {
+            1 -> listOf(Triple(1, "Consulta de Medicina General", 30), Triple(2, "Chequeo Preventivo Anual", 45))
+            2 -> listOf(Triple(3, "Consulta Cardiológica con ECG", 45), Triple(4, "Control de Hipertensión", 30))
+            3 -> listOf(Triple(5, "Control de Niño Sano", 30))
+            4 -> listOf(Triple(6, "Consulta Dermatológica", 30))
+            6 -> listOf(Triple(7, "Consulta de Traumatología y Ortopedia", 45), Triple(8, "Seguimiento Ortopédico y Retiro de Inmovilización", 30))
+            7 -> listOf(Triple(9, "Estudio de Radiodiagnóstico Digital (Rayos X)", 30), Triple(10, "Ultrasonido Diagnóstico General", 45))
+            8 -> listOf(Triple(11, "Atención de Urgencia Médica 24 Horas", 30))
+            9 -> listOf(Triple(12, "Consulta Ginecológica y Control Prenatal", 45))
+            10 -> listOf(Triple(13, "Consulta de Medicina Interna", 45))
+            11 -> listOf(Triple(14, "Valoración de Cirugía General", 45))
+            12 -> listOf(Triple(15, "Consulta de Nutrición Clínica", 45))
+            else -> emptyList()
+        }
+    }
+
+    private fun mostrarTipos() {
+        radioFirstVisit.text = tipos[0].second + "\n" + tipos[0].third + " min"
+        if (tipos.size > 1) {
+            radioFollowUp.text = tipos[1].second + "\n" + tipos[1].third + " min"
+        } else {
+            radioGroupTipo.visibility = View.GONE
+        }
+    }
+
+    private fun obtenerTipoSeleccionado(): Triple<Int, String, Int> {
+        return if (tipos.size > 1 && radioGroupTipo.checkedRadioButtonId == R.id.radio_follow_up) tipos[1] else tipos[0]
+    }
+
     private fun obtenerTipoAtencionId(): Int {
-        return if (radioGroupTipo.checkedRadioButtonId == R.id.radio_follow_up) 2 else 1
+        return obtenerTipoSeleccionado().first
     }
 
     private fun cargarDisponibilidad() {
@@ -242,7 +282,8 @@ class RecervarCitaActivity : AppCompatActivity(),
         }
 
         val tipoAtencionId = obtenerTipoAtencionId()
-        val tipoNombre = if (tipoAtencionId == 2) "Seguimiento · 20 min" else "Primera consulta · 30 min"
+        val tipoSeleccionado = obtenerTipoSeleccionado()
+        val tipoNombre = tipoSeleccionado.second + " · " + tipoSeleccionado.third + " min"
         val horaSlot = if (horario.hora.isNotEmpty()) horario.hora else horario.hora_inicio
 
         val intentConfirmar = Intent(this, ConfirmarCitaActivity::class.java)
@@ -284,7 +325,7 @@ class RecervarCitaActivity : AppCompatActivity(),
             return
         }
         val horaTexto = if (horario.hora.isNotEmpty()) horario.hora else horario.hora_inicio
-        val tipoTexto = if (obtenerTipoAtencionId() == 2) "Seguimiento" else "Primera consulta"
+        val tipoTexto = obtenerTipoSeleccionado().second
         summaryText.text = "${formatearFechaCorta(selectedDate)} · $horaTexto · $tipoTexto"
     }
 
@@ -384,6 +425,6 @@ class RecervarCitaActivity : AppCompatActivity(),
         const val EXTRA_DOCTOR_NAME = "doctorName"
         const val EXTRA_DOCTOR_SPECIALTY = "doctorSpecialty"
         const val EXTRA_DOCTOR_CONSULTORIO = "doctorConsultorio"
-        const val EXTRA_TIPO_ATENCION_ID = "tipoAtencionId"
+        const val EXTRA_ID_ESPECIALIDAD = "idEspecialidad"
     }
 }

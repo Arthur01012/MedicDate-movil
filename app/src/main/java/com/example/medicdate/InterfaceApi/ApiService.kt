@@ -31,22 +31,9 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
 
-
 interface ApiService {
     @POST("reservar_cita.php")
-    suspend fun reservarCita(@Body request: ReservaRequest): ReservaResponse
-
-    @POST("reservar_cita.php")
     fun reservarCitaCall(@Body request: ReservaRequest): Call<ReservaResponse>
-
-    @POST("disponibilidad.php")
-    suspend fun obtenerDisponibilidad(@Body request: DisponibilidadRequest): DisponibilidadResponse
-
-    @POST("disponibilidad.php")
-    fun obtenerDisponibilidadCall(@Body request: DisponibilidadRequest): Call<DisponibilidadResponse>
-
-    @GET("disponibilidad.php")
-    suspend fun obtenerDisponibilidadGet(@Query("datos") datosJson: String): DisponibilidadResponse
 
     @GET("disponibilidad.php")
     fun obtenerDisponibilidadGetCall(@Query("datos") datosJson: String): Call<DisponibilidadResponse>

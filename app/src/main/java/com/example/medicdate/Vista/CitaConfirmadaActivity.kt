@@ -10,6 +10,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.medicdate.Presentador.clsPresentadorCitaConfirmada
 import com.example.medicdate.R
+import com.example.medicdate.Util.SessionManager
 import com.google.android.material.button.MaterialButton
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -66,9 +67,17 @@ class CitaConfirmadaActivity : AppCompatActivity(),
 
     override fun onClick(view: View) {
         when (view.id) {
-            R.id.button_view_appointments,
+            R.id.button_view_appointments -> verMisCitas()
             R.id.button_back_home -> volverAExplorar()
         }
+    }
+
+    private fun verMisCitas() {
+        SessionManager.init(this)
+        val intentMisCitas = Intent(this, MisCitasActivity::class.java)
+        intentMisCitas.putExtra("ID_USUARIO", SessionManager.usuarioId)
+        startActivity(intentMisCitas)
+        finish()
     }
 
     private fun volverAExplorar() {

@@ -83,6 +83,7 @@
 
             <!-- Tu próxima cita -->
             <LinearLayout
+                android:id="@+id/cardProximaCita"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
@@ -147,9 +148,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:nestedScrollingEnabled="false"
-                android:layout_marginTop="8dp"
-                android:layout_marginStart="-5dp"
-                android:layout_marginEnd="-5dp"/>
+                android:layout_marginTop="12dp"/>
 
             <!-- Médicos disponibles -->
             <TextView
@@ -171,7 +170,7 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Barra inferior (el código la lee como getChildAt(1) con 3 TextView) -->
+    <!-- Barra inferior -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="64dp"
@@ -180,6 +179,7 @@
         android:background="@drawable/bg_nav_inferior">
 
         <TextView
+            android:id="@+id/txtNavExplorar"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -193,6 +193,7 @@
             android:drawablePadding="4dp"/>
 
         <TextView
+            android:id="@+id/txtNavCitas"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -205,6 +206,7 @@
             android:drawablePadding="4dp"/>
 
         <TextView
+            android:id="@+id/txtNavCuenta"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
