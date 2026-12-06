@@ -142,6 +142,21 @@
         tools:text="Consultorio 3" />
 
     <Button
+        android:id="@+id/btnReagendar"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="12dp"
+        android:backgroundTint="@color/brand_primary"
+        android:text="Reagendar cita"
+        android:textAllCaps="false"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@+id/btnCancelar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <Button
         android:id="@+id/btnCancelar"
         android:layout_width="0dp"
         android:layout_height="52dp"

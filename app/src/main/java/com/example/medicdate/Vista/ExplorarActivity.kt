@@ -14,6 +14,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.example.medicdate.Adaptador.EspecialidadAdapter
 import com.example.medicdate.Adaptador.MedicoExplorarAdapter
 import com.example.medicdate.Modelo.Especialidad
@@ -21,6 +22,7 @@ import com.example.medicdate.Modelo.MedicoExplorar
 import com.example.medicdate.Modelo.ProximaCita
 import com.example.medicdate.Presentador.clsPresentadorExplorar
 import com.example.medicdate.R
+import com.example.medicdate.Util.SessionManager
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -28,6 +30,7 @@ class ExplorarActivity : AppCompatActivity() {
 
     private lateinit var presenter: clsPresentadorExplorar
 
+    private lateinit var swipeRefresh: SwipeRefreshLayout
     private lateinit var txtSaludo: TextView
     private lateinit var edtBuscar: EditText
     private lateinit var txtFechaCita: TextView
@@ -40,6 +43,7 @@ class ExplorarActivity : AppCompatActivity() {
 
     private var idPaciente: Int = 1
     private var idUsuario: Int = 0
+    private var proximaCitaActual: ProximaCita? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,8 +55,10 @@ class ExplorarActivity : AppCompatActivity() {
             insets
         }
 
-        idPaciente = intent.getIntExtra("ID_PACIENTE", 1)
-        idUsuario = intent.getIntExtra("ID_USUARIO", 0)
+        SessionManager.init(this)
+
+        idPaciente = intent.getIntExtra("ID_PACIENTE", if (SessionManager.pacienteId != -1) SessionManager.pacienteId else 1)
+        idUsuario = intent.getIntExtra("ID_USUARIO", if (SessionManager.usuarioId != -1) SessionManager.usuarioId else 0)
 
         inicializarVistas()
         configurarListas()
@@ -64,16 +70,24 @@ class ExplorarActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        presenter.cargarProximaCita(idUsuario)
+        val usrId = if (idUsuario != 0) idUsuario else SessionManager.usuarioId
+        presenter.cargarProximaCita(usrId)
     }
 
     private fun inicializarVistas() {
+        swipeRefresh = findViewById(R.id.swipeRefresh)
         txtSaludo = findViewById(R.id.txtSaludo)
         edtBuscar = findViewById(R.id.edtBuscar)
         txtFechaCita = findViewById(R.id.txtFechaCita)
         txtDetalleCita = findViewById(R.id.txtDetalleCita)
         rvEspecialidades = findViewById(R.id.rvEspecialidades)
         rvMedicos = findViewById(R.id.rvMedicos)
+
+        swipeRefresh.setOnRefreshListener {
+            val usrId = if (idUsuario != 0) idUsuario else SessionManager.usuarioId
+            presenter.cargarExplorar(idPaciente)
+            presenter.cargarProximaCita(usrId)
+        }
     }
 
     private fun configurarListas() {
@@ -112,24 +126,38 @@ class ExplorarActivity : AppCompatActivity() {
         val tvCuenta = findViewById<TextView>(R.id.txtNavCuenta)
 
         findViewById<LinearLayout>(R.id.cardProximaCita).setOnClickListener {
-            val intent = Intent(this, MisCitasActivity::class.java)
-            intent.putExtra("ID_USUARIO", idUsuario)
-            startActivity(intent)
+            val cita = proximaCitaActual
+            val usrId = if (idUsuario != 0) idUsuario else SessionManager.usuarioId
+            if (cita != null && cita.idCita > 0) {
+                val intent = Intent(this, DetalleCitaActivity::class.java)
+                intent.putExtra("ID_CITA", cita.idCita)
+                intent.putExtra("ID_USUARIO", usrId)
+                startActivity(intent)
+            } else {
+                val intent = Intent(this, MisCitasActivity::class.java)
+                intent.putExtra("ID_USUARIO", usrId)
+                startActivity(intent)
+            }
         }
 
         tvExplorar.setOnClickListener {
+            val usrId = if (idUsuario != 0) idUsuario else SessionManager.usuarioId
+            swipeRefresh.isRefreshing = true
             presenter.cargarExplorar(idPaciente)
+            presenter.cargarProximaCita(usrId)
         }
 
         tvCitas.setOnClickListener {
+            val usrId = if (idUsuario != 0) idUsuario else SessionManager.usuarioId
             val intent = Intent(this, MisCitasActivity::class.java)
-            intent.putExtra("ID_USUARIO", idUsuario)
+            intent.putExtra("ID_USUARIO", usrId)
             startActivity(intent)
         }
 
         tvCuenta.setOnClickListener {
+            val usrId = if (idUsuario != 0) idUsuario else SessionManager.usuarioId
             val intent = Intent(this, CuentaActivity::class.java)
-            intent.putExtra("ID_USUARIO", if (idUsuario != 0) idUsuario else idPaciente)
+            intent.putExtra("ID_USUARIO", usrId)
             startActivity(intent)
         }
     }
@@ -139,6 +167,8 @@ class ExplorarActivity : AppCompatActivity() {
     }
 
     fun mostrarProximaCita(proximaCita: ProximaCita?) {
+        swipeRefresh.isRefreshing = false
+        proximaCitaActual = proximaCita
         if (proximaCita == null) {
             txtFechaCita.text = "Sin citas próximas"
             txtDetalleCita.text = ""
@@ -157,14 +187,17 @@ class ExplorarActivity : AppCompatActivity() {
     }
 
     fun mostrarEspecialidades(especialidades: List<Especialidad>) {
+        swipeRefresh.isRefreshing = false
         especialidadAdapter.actualizarDatos(especialidades)
     }
 
     fun mostrarMedicos(medicos: List<MedicoExplorar>) {
+        swipeRefresh.isRefreshing = false
         medicoAdapter.actualizarDatos(medicos)
     }
 
     fun mostrarError(mensaje: String) {
+        swipeRefresh.isRefreshing = false
         Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
     }
 

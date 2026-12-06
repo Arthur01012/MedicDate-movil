@@ -53,7 +53,7 @@ class MedicosEspecialidadActivity : AppCompatActivity() {
             intent.putExtra("doctorId", medico.idEmpleado)
             intent.putExtra("doctorName", medico.nombre)
             intent.putExtra("doctorSpecialty", nombreEspecialidad)
-            intent.putExtra(RecervarCitaActivity.EXTRA_DOCTOR_CONSULTORIO, consultorio)
+            intent.putExtra("doctorConsultorio", consultorio)
             intent.putExtra(RecervarCitaActivity.EXTRA_ID_ESPECIALIDAD, idEspecialidad)
             startActivity(intent)
         }
