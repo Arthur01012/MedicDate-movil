@@ -13,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.medicdate.Modelo.ReagendarRequest
 import com.example.medicdate.Modelo.ReservaRequest
 import com.example.medicdate.Presentador.clsPresentadorConfirmarCita
 import com.example.medicdate.R
@@ -113,16 +114,28 @@ class ConfirmarCitaActivity : AppCompatActivity(),
         val idConsultorio = intent.getIntExtra(EXTRA_CONSULTORIO_ID, 0)
         val idCitaOriginal = intent.getIntExtra("idCitaOriginal", intent.getIntExtra("ID_CITA_ORIGINAL", 0))
 
-        presenter.reservarCita(
-            ReservaRequest(
-                id_usuario = idUsuario,
-                id_empleado = intent.getIntExtra(EXTRA_DOCTOR_ID, 0),
-                id_tipo_atencion = intent.getIntExtra(EXTRA_TIPO_ATENCION_ID, 1),
-                inicio = intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty(),
-                id_consultorio = if (idConsultorio > 0) idConsultorio else null,
-                idCitaOriginal = if (idCitaOriginal > 0) idCitaOriginal else null
+        if (idCitaOriginal > 0) {
+            presenter.reagendarCita(
+                ReagendarRequest(
+                    id_usuario = idUsuario,
+                    idCitaOriginal = idCitaOriginal,
+                    id_empleado = intent.getIntExtra(EXTRA_DOCTOR_ID, 0),
+                    id_tipo_atencion = intent.getIntExtra(EXTRA_TIPO_ATENCION_ID, 1),
+                    inicio = intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty(),
+                    id_consultorio = if (idConsultorio > 0) idConsultorio else null
+                )
             )
-        )
+        } else {
+            presenter.reservarCita(
+                ReservaRequest(
+                    id_usuario = idUsuario,
+                    id_empleado = intent.getIntExtra(EXTRA_DOCTOR_ID, 0),
+                    id_tipo_atencion = intent.getIntExtra(EXTRA_TIPO_ATENCION_ID, 1),
+                    inicio = intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty(),
+                    id_consultorio = if (idConsultorio > 0) idConsultorio else null
+                )
+            )
+        }
     }
 
     fun mostrarCargando(cargando: Boolean) {

@@ -32,4 +32,22 @@ class clsReservaCitaModelo {
                 ReservaResponse(exito = false, mensaje = e.localizedMessage ?: "Error al reservar cita")
             }
         }
+
+    suspend fun reagendarCita(req: ReagendarRequest): ReservaResponse =
+        withContext(Dispatchers.IO) {
+            try {
+                api.reagendarCita(req)
+            } catch (e: HttpException) {
+                try {
+                    val errorBody = e.response()?.errorBody()?.string()
+                    if (!errorBody.isNullOrEmpty()) {
+                        return@withContext jsonConfig.decodeFromString<ReservaResponse>(errorBody)
+                    }
+                } catch (_: Exception) {
+                }
+                ReservaResponse(exito = false, mensaje = e.message())
+            } catch (e: Exception) {
+                ReservaResponse(exito = false, mensaje = e.localizedMessage ?: "Error al reagendar cita")
+            }
+        }
 }

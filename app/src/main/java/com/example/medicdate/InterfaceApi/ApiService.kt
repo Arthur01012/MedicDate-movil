@@ -9,6 +9,7 @@ import com.example.medicdate.Modelo.dataCitaPaciente
 import com.example.medicdate.Modelo.dataDetalleCita
 import com.example.medicdate.Modelo.dataCancelarCita
 import com.example.medicdate.Modelo.ReservaRequest
+import com.example.medicdate.Modelo.ReagendarRequest
 import com.example.medicdate.Modelo.ReservaResponse
 import com.example.medicdate.Modelo.CuentaResponse
 import com.example.medicdate.Modelo.DatosPersonalesResponse
@@ -34,6 +35,9 @@ import retrofit2.http.Query
 interface ApiService {
     @POST("reservar_cita.php")
     suspend fun reservarCita(@Body request: ReservaRequest): ReservaResponse
+
+    @POST("reagendar_cita.php")
+    suspend fun reagendarCita(@Body request: ReagendarRequest): ReservaResponse
 
     @POST("disponibilidad.php")
     suspend fun obtenerDisponibilidad(@Body request: DisponibilidadRequest): DisponibilidadResponse
