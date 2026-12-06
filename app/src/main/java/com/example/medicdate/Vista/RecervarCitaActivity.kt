@@ -18,6 +18,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.example.medicdate.Modelo.DisponibilidadRequest
 import com.example.medicdate.Modelo.Horario
 import com.example.medicdate.Modelo.TipoAtencionItem
@@ -36,6 +37,7 @@ class RecervarCitaActivity : AppCompatActivity(),
     WeekSwipeLayout.OnWeekSwipeListener {
 
     private lateinit var presenter: clsPresentadorReservaCita
+    private lateinit var swipeRefresh: SwipeRefreshLayout
     private lateinit var btnBack: View
     private lateinit var txtDoctorInitials: TextView
     private lateinit var txtDoctorName: TextView
@@ -86,6 +88,7 @@ class RecervarCitaActivity : AppCompatActivity(),
     }
 
     private fun inicializarVistas() {
+        swipeRefresh = findViewById(R.id.swipeRefresh)
         btnBack = findViewById(R.id.button_back)
         txtDoctorInitials = findViewById(R.id.txtDoctorInitials)
         txtDoctorName = findViewById(R.id.txtDoctorName)
@@ -101,6 +104,12 @@ class RecervarCitaActivity : AppCompatActivity(),
         rvHorarios = findViewById(R.id.rvHorarios)
         summaryText = findViewById(R.id.selected_appointment_summary)
         btnContinue = findViewById(R.id.button_continue)
+
+        swipeRefresh.setOnRefreshListener {
+            selectedHorario = null
+            actualizarResumen()
+            cargarDisponibilidad()
+        }
     }
 
     private fun configurarListas() {
@@ -213,6 +222,7 @@ class RecervarCitaActivity : AppCompatActivity(),
         moneda: String = "MXN",
         tiposAtencion: List<TipoAtencionItem> = emptyList()
     ) {
+        swipeRefresh.isRefreshing = false
         if (tiposAtencion.isNotEmpty()) {
             actualizarTiposAtencionDinamicos(tiposAtencion)
         } else {
@@ -259,6 +269,7 @@ class RecervarCitaActivity : AppCompatActivity(),
     }
 
     fun mostrarError(mensaje: String) {
+        swipeRefresh.isRefreshing = false
         mostrarEsqueleto(false)
         summaryText.text = mensaje
     }

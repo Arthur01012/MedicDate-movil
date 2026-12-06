@@ -144,8 +144,8 @@ class ConfirmarCitaActivity : AppCompatActivity(),
         btnConfirmar.text = if (cargando) "Confirmando..." else getString(R.string.confirm_appointment)
     }
 
-    fun mostrarConflictoHorario() {
-        val texto = getString(R.string.conflict_message)
+    fun mostrarConflictoHorario(mensajeConflicto: String = "") {
+        val texto = if (mensajeConflicto.isNotEmpty()) mensajeConflicto else getString(R.string.conflict_message)
         val spannable = SpannableString(texto)
         val punto = texto.indexOf('.')
         if (punto > 0) {
