@@ -22,7 +22,9 @@ class clsPresentadorReservaCita(private val vista: RecervarCitaActivity) {
                     vista.mostrarHorarios(
                         resultado.horarios,
                         resultado.dias_atencion,
-                        resultado.mensaje.orEmpty()
+                        resultado.mensaje.orEmpty(),
+                        resultado.costoBase,
+                        resultado.moneda
                     )
                     return
                 }

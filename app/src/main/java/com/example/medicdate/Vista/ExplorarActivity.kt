@@ -121,6 +121,13 @@ class ExplorarActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) = Unit
         })
 
+        findViewById<android.view.View>(R.id.btnNotificaciones).setOnClickListener {
+            val usrId = if (idUsuario != 0) idUsuario else SessionManager.usuarioId
+            val intent = Intent(this, NotificacionesActivity::class.java)
+            intent.putExtra("ID_USUARIO", usrId)
+            startActivity(intent)
+        }
+
         val tvExplorar = findViewById<TextView>(R.id.txtNavExplorar)
         val tvCitas = findViewById<TextView>(R.id.txtNavCitas)
         val tvCuenta = findViewById<TextView>(R.id.txtNavCuenta)

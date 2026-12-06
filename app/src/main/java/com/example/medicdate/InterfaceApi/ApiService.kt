@@ -23,6 +23,7 @@ import com.example.medicdate.Modelo.RegistroResponse
 import com.example.medicdate.Modelo.DatosPersonalesRequest
 import com.example.medicdate.Modelo.GuardarDatosPersonalesResponse
 import com.example.medicdate.Modelo.PreguntasResponse
+import com.example.medicdate.Modelo.NotificacionesResponse
 import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Field
@@ -99,4 +100,7 @@ interface ApiService {
 
     @GET("datos_personales.php")
     suspend fun obtenerDatosPersonales(@Query("idUsuario") idUsuario: Int, @Query("t") t: Long): DatosPersonalesResponse
+
+    @GET("notificaciones.php")
+    suspend fun obtenerNotificaciones(@Query("id_usuario") idUsuario: Int): NotificacionesResponse
 }

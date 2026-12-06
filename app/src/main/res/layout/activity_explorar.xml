@@ -46,9 +46,12 @@
                         android:textColor="#252525"/>
 
                     <FrameLayout
+                        android:id="@+id/btnNotificaciones"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
-                        android:background="@drawable/bg_circulo_notif">
+                        android:background="@drawable/bg_circulo_notif"
+                        android:clickable="true"
+                        android:focusable="true">
 
                         <ImageView
                             android:layout_width="22dp"

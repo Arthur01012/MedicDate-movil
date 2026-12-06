@@ -56,6 +56,8 @@ class RecervarCitaActivity : AppCompatActivity(),
     private var selectedDate: String = ""
     private var selectedHorario: Horario? = null
     private var tipos: List<Triple<Int, String, Int>> = emptyList()
+    private var costoBaseCita: Double = 0.0
+    private var monedaCita: String = "MXN"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -166,17 +168,17 @@ class RecervarCitaActivity : AppCompatActivity(),
 
     private fun tiposDeEspecialidad(idEspecialidad: Int): List<Triple<Int, String, Int>> {
         return when (idEspecialidad) {
-            1 -> listOf(Triple(1, "Consulta de Medicina General", 30), Triple(2, "Chequeo Preventivo Anual", 45))
-            2 -> listOf(Triple(3, "Consulta Cardiológica con ECG", 45), Triple(4, "Control de Hipertensión", 30))
+            1 -> listOf(Triple(1, "Consulta General y Diagnóstico", 30), Triple(2, "Chequeo Médico Preventivo", 30))
+            2 -> listOf(Triple(3, "Consulta Cardiológica con ECG", 30), Triple(4, "Control de Hipertensión Arterial", 30))
             3 -> listOf(Triple(5, "Control de Niño Sano", 30))
-            4 -> listOf(Triple(6, "Consulta Dermatológica", 30))
-            6 -> listOf(Triple(7, "Consulta de Traumatología y Ortopedia", 45), Triple(8, "Seguimiento Ortopédico y Retiro de Inmovilización", 30))
-            7 -> listOf(Triple(9, "Estudio de Radiodiagnóstico Digital (Rayos X)", 30), Triple(10, "Ultrasonido Diagnóstico General", 45))
-            8 -> listOf(Triple(11, "Atención de Urgencia Médica 24 Horas", 30))
-            9 -> listOf(Triple(12, "Consulta Ginecológica y Control Prenatal", 45))
-            10 -> listOf(Triple(13, "Consulta de Medicina Interna", 45))
-            11 -> listOf(Triple(14, "Valoración de Cirugía General", 45))
-            12 -> listOf(Triple(15, "Consulta de Nutrición Clínica", 45))
+            4 -> listOf(Triple(6, "Consulta Dermatológica Integral", 30))
+            6 -> listOf(Triple(7, "Consulta de Traumatología y Ortopedia", 30), Triple(8, "Seguimiento Ortopédico y Retiro de Yeso", 30))
+            7 -> listOf(Triple(9, "Estudio de Rayos X Digital", 30), Triple(10, "Ultrasonido Diagnóstico General", 30))
+            8 -> listOf(Triple(11, "Atención de Urgencia Médica 24H", 30))
+            9 -> listOf(Triple(12, "Consulta Ginecológica y Control Prenatal", 30))
+            10 -> listOf(Triple(13, "Consulta de Medicina Interna", 30))
+            11 -> listOf(Triple(14, "Valoración Quirúrgica de Cirugía General", 30))
+            12 -> listOf(Triple(15, "Consulta de Nutrición Clínica", 30))
             else -> emptyList()
         }
     }
@@ -211,7 +213,16 @@ class RecervarCitaActivity : AppCompatActivity(),
         )
     }
 
-    fun mostrarHorarios(horarios: List<Horario>, diasAtencion: List<Int>, mensaje: String) {
+    fun mostrarHorarios(
+        horarios: List<Horario>,
+        diasAtencion: List<Int>,
+        mensaje: String,
+        costoBase: Double = 0.0,
+        moneda: String = "MXN"
+    ) {
+        costoBaseCita = costoBase
+        monedaCita = if (moneda.isNotEmpty()) moneda else "MXN"
+
         if (weekSwipe.setDoctorWorkingDays(diasAtencion.toSet()) && weekSwipe.tieneDiasDeAtencion()) {
             selectedDate = weekSwipe.currentDateString
             actualizarEtiquetaSemana()
@@ -243,7 +254,8 @@ class RecervarCitaActivity : AppCompatActivity(),
                 mensaje
             }
         } else if (selectedHorario == null) {
-            summaryText.text = "Selecciona una fecha y hora para continuar"
+            val costoFormateado = if (costoBaseCita > 0) " · $${String.format(Locale.US, "%.2f", costoBaseCita)} $monedaCita" else ""
+            summaryText.text = "Selecciona una fecha y hora para continuar$costoFormateado"
         } else {
             actualizarResumen()
         }
@@ -268,6 +280,7 @@ class RecervarCitaActivity : AppCompatActivity(),
 
         val tipoAtencionId = obtenerTipoAtencionId()
         val tipoSeleccionado = obtenerTipoSeleccionado()
+        val costoTexto = if (costoBaseCita > 0) "$${String.format(Locale.US, "%.2f", costoBaseCita)} $monedaCita" else ""
         val tipoNombre = tipoSeleccionado.second + " · " + tipoSeleccionado.third + " min"
         val horaSlot = if (horario.hora.isNotEmpty()) horario.hora else horario.hora_inicio
         val idCitaOriginal = intent.getIntExtra("idCitaOriginal", intent.getIntExtra("ID_CITA_ORIGINAL", 0))
@@ -281,6 +294,7 @@ class RecervarCitaActivity : AppCompatActivity(),
             .putExtra(ConfirmarCitaActivity.EXTRA_TIPO_ATENCION_NOMBRE, tipoNombre)
             .putExtra(ConfirmarCitaActivity.EXTRA_CONSULTORIO_ID, horario.id_consultorio ?: 0)
             .putExtra(ConfirmarCitaActivity.EXTRA_CONSULTORIO_NOMBRE, horario.consultorio.orEmpty())
+            .putExtra("costoTexto", costoTexto)
             .putExtra("idCitaOriginal", idCitaOriginal)
         startActivity(intentConfirmar)
     }
@@ -308,14 +322,16 @@ class RecervarCitaActivity : AppCompatActivity(),
     private fun actualizarResumen() {
         val horario = selectedHorario
         if (horario == null) {
-            summaryText.text = "Selecciona una fecha y hora para continuar"
+            val costoFormateado = if (costoBaseCita > 0) " · $${String.format(Locale.US, "%.2f", costoBaseCita)} $monedaCita" else ""
+            summaryText.text = "Selecciona una fecha y hora para continuar$costoFormateado"
             return
         }
 
         val fechaBonita = formatearFechaCorta(selectedDate)
         val horaTexto = if (horario.hora.isNotEmpty()) horario.hora else horario.hora_inicio
         val tipoSeleccionado = obtenerTipoSeleccionado()
-        summaryText.text = "$fechaBonita · $horaTexto · ${tipoSeleccionado.second}"
+        val costoFormateado = if (costoBaseCita > 0) " · $${String.format(Locale.US, "%.2f", costoBaseCita)} $monedaCita" else ""
+        summaryText.text = "$fechaBonita · $horaTexto · ${tipoSeleccionado.second}$costoFormateado"
     }
 
     private fun actualizarInfoDoctor() {

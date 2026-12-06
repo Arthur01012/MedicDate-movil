@@ -21,6 +21,8 @@ data class DisponibilidadResponse(
     @SerialName("medico") val medico: String? = null,
     @SerialName("tipo_atencion") val tipo_atencion: String? = null,
     @SerialName("especialidad") val especialidad: String? = null,
+    @SerialName("costo_base") val costoBase: Double = 0.0,
+    @SerialName("moneda") val moneda: String = "MXN",
     @SerialName("duracion_minutos") val duracion_minutos: Int = 0,
     @SerialName("dias_atencion") val dias_atencion: List<Int> = emptyList(),
     @SerialName("horarios") val horarios: List<Horario> = emptyList()

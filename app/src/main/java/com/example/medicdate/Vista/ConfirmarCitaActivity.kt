@@ -78,13 +78,13 @@ class ConfirmarCitaActivity : AppCompatActivity(),
         val especialidad = intent.getStringExtra(EXTRA_DOCTOR_SPECIALTY).orEmpty()
         val tipoAtencion = intent.getStringExtra(EXTRA_TIPO_ATENCION_NOMBRE).orEmpty()
         val consultorio = intent.getStringExtra(EXTRA_CONSULTORIO_NOMBRE).orEmpty()
+        val costoTexto = intent.getStringExtra("costoTexto").orEmpty()
 
         txtDoctorName.text = intent.getStringExtra(EXTRA_DOCTOR_NAME).orEmpty()
-        txtAppointmentDetails.text = if (especialidad.isEmpty()) {
-            tipoAtencion
-        } else {
-            "$especialidad · $tipoAtencion"
-        }
+
+        val baseAtencion = if (especialidad.isEmpty()) tipoAtencion else "$especialidad · $tipoAtencion"
+        txtAppointmentDetails.text = if (costoTexto.isNotEmpty()) "$baseAtencion ($costoTexto)" else baseAtencion
+
         txtDateTime.text = formatearFechaHora(intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty())
         txtClinicLocation.text = if (consultorio.isEmpty()) {
             "Centro Médico Sagrado Corazón"
@@ -111,13 +111,16 @@ class ConfirmarCitaActivity : AppCompatActivity(),
         }
 
         val idConsultorio = intent.getIntExtra(EXTRA_CONSULTORIO_ID, 0)
+        val idCitaOriginal = intent.getIntExtra("idCitaOriginal", intent.getIntExtra("ID_CITA_ORIGINAL", 0))
+
         presenter.reservarCita(
             ReservaRequest(
                 id_usuario = idUsuario,
                 id_empleado = intent.getIntExtra(EXTRA_DOCTOR_ID, 0),
                 id_tipo_atencion = intent.getIntExtra(EXTRA_TIPO_ATENCION_ID, 1),
                 inicio = intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty(),
-                id_consultorio = if (idConsultorio > 0) idConsultorio else null
+                id_consultorio = if (idConsultorio > 0) idConsultorio else null,
+                idCitaOriginal = if (idCitaOriginal > 0) idCitaOriginal else null
             )
         )
     }
