@@ -27,6 +27,16 @@ data class ReservaRequest(
 )
 
 @Serializable
+data class ReagendarRequest(
+    @SerialName("id_usuario") val id_usuario: Int,
+    @SerialName("id_cita_original") val idCitaOriginal: Int,
+    @SerialName("id_empleado") val id_empleado: Int?,
+    @SerialName("id_tipo_atencion") val id_tipo_atencion: Int,
+    @SerialName("inicio") val inicio: String,
+    @SerialName("id_consultorio") val id_consultorio: Int? = null
+)
+
+@Serializable
 data class ReservaResponse(
     @SerialName("exito") val exito: Boolean = false,
     @SerialName("codigo") val codigo: String = "",

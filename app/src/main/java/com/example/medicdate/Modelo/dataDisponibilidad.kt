@@ -3,6 +3,15 @@ package com.example.medicdate.Modelo
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+@Serializable
+data class TipoAtencionItem(
+    @SerialName("id_tipo_atencion") val idTipoAtencion: Int = 0,
+    @SerialName("nombre") val nombre: String = "",
+    @SerialName("duracion_minutos") val duracionMinutos: Int = 30,
+    @SerialName("costo_base") val costoBase: Double = 0.0,
+    @SerialName("moneda") val moneda: String = "MXN"
+)
+
 // Request for availability (date, doctor, specialty, user)
 @Serializable
 data class DisponibilidadRequest(
@@ -21,7 +30,10 @@ data class DisponibilidadResponse(
     @SerialName("medico") val medico: String? = null,
     @SerialName("tipo_atencion") val tipo_atencion: String? = null,
     @SerialName("especialidad") val especialidad: String? = null,
+    @SerialName("costo_base") val costoBase: Double = 0.0,
+    @SerialName("moneda") val moneda: String = "MXN",
     @SerialName("duracion_minutos") val duracion_minutos: Int = 0,
     @SerialName("dias_atencion") val dias_atencion: List<Int> = emptyList(),
+    @SerialName("tipos_atencion") val tiposAtencion: List<TipoAtencionItem> = emptyList(),
     @SerialName("horarios") val horarios: List<Horario> = emptyList()
 )

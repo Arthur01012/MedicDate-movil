@@ -13,6 +13,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.medicdate.Modelo.ReagendarRequest
 import com.example.medicdate.Modelo.ReservaRequest
 import com.example.medicdate.Presentador.clsPresentadorConfirmarCita
 import com.example.medicdate.R
@@ -78,13 +79,13 @@ class ConfirmarCitaActivity : AppCompatActivity(),
         val especialidad = intent.getStringExtra(EXTRA_DOCTOR_SPECIALTY).orEmpty()
         val tipoAtencion = intent.getStringExtra(EXTRA_TIPO_ATENCION_NOMBRE).orEmpty()
         val consultorio = intent.getStringExtra(EXTRA_CONSULTORIO_NOMBRE).orEmpty()
+        val costoTexto = intent.getStringExtra("costoTexto").orEmpty()
 
         txtDoctorName.text = intent.getStringExtra(EXTRA_DOCTOR_NAME).orEmpty()
-        txtAppointmentDetails.text = if (especialidad.isEmpty()) {
-            tipoAtencion
-        } else {
-            "$especialidad · $tipoAtencion"
-        }
+
+        val baseAtencion = if (especialidad.isEmpty()) tipoAtencion else "$especialidad · $tipoAtencion"
+        txtAppointmentDetails.text = if (costoTexto.isNotEmpty()) "$baseAtencion ($costoTexto)" else baseAtencion
+
         txtDateTime.text = formatearFechaHora(intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty())
         txtClinicLocation.text = if (consultorio.isEmpty()) {
             "Centro Médico Sagrado Corazón"
@@ -111,15 +112,30 @@ class ConfirmarCitaActivity : AppCompatActivity(),
         }
 
         val idConsultorio = intent.getIntExtra(EXTRA_CONSULTORIO_ID, 0)
-        presenter.reservarCita(
-            ReservaRequest(
-                id_usuario = idUsuario,
-                id_empleado = intent.getIntExtra(EXTRA_DOCTOR_ID, 0),
-                id_tipo_atencion = intent.getIntExtra(EXTRA_TIPO_ATENCION_ID, 1),
-                inicio = intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty(),
-                id_consultorio = if (idConsultorio > 0) idConsultorio else null
+        val idCitaOriginal = intent.getIntExtra("idCitaOriginal", intent.getIntExtra("ID_CITA_ORIGINAL", 0))
+
+        if (idCitaOriginal > 0) {
+            presenter.reagendarCita(
+                ReagendarRequest(
+                    id_usuario = idUsuario,
+                    idCitaOriginal = idCitaOriginal,
+                    id_empleado = intent.getIntExtra(EXTRA_DOCTOR_ID, 0),
+                    id_tipo_atencion = intent.getIntExtra(EXTRA_TIPO_ATENCION_ID, 1),
+                    inicio = intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty(),
+                    id_consultorio = if (idConsultorio > 0) idConsultorio else null
+                )
             )
-        )
+        } else {
+            presenter.reservarCita(
+                ReservaRequest(
+                    id_usuario = idUsuario,
+                    id_empleado = intent.getIntExtra(EXTRA_DOCTOR_ID, 0),
+                    id_tipo_atencion = intent.getIntExtra(EXTRA_TIPO_ATENCION_ID, 1),
+                    inicio = intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty(),
+                    id_consultorio = if (idConsultorio > 0) idConsultorio else null
+                )
+            )
+        }
     }
 
     fun mostrarCargando(cargando: Boolean) {
@@ -128,8 +144,8 @@ class ConfirmarCitaActivity : AppCompatActivity(),
         btnConfirmar.text = if (cargando) "Confirmando..." else getString(R.string.confirm_appointment)
     }
 
-    fun mostrarConflictoHorario() {
-        val texto = getString(R.string.conflict_message)
+    fun mostrarConflictoHorario(mensajeConflicto: String = "") {
+        val texto = if (mensajeConflicto.isNotEmpty()) mensajeConflicto else getString(R.string.conflict_message)
         val spannable = SpannableString(texto)
         val punto = texto.indexOf('.')
         if (punto > 0) {
@@ -151,12 +167,13 @@ class ConfirmarCitaActivity : AppCompatActivity(),
         Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
     }
 
-    fun irAConfirmada(idCita: Int, consultorioConfirmado: String) {
+    fun irAConfirmada(idCita: Int, consultorioConfirmado: String, mensajeServidor: String = "") {
         val consultorioFinal = if (consultorioConfirmado.isEmpty()) {
             intent.getStringExtra(EXTRA_CONSULTORIO_NOMBRE).orEmpty()
         } else {
             consultorioConfirmado
         }
+        val idCitaOriginal = intent.getIntExtra("idCitaOriginal", intent.getIntExtra("ID_CITA_ORIGINAL", 0))
 
         val intentConfirmada = Intent(this, CitaConfirmadaActivity::class.java)
             .putExtra(CitaConfirmadaActivity.EXTRA_ID_CITA, idCita)
@@ -165,6 +182,9 @@ class ConfirmarCitaActivity : AppCompatActivity(),
             .putExtra(CitaConfirmadaActivity.EXTRA_TIPO_ATENCION_NOMBRE, intent.getStringExtra(EXTRA_TIPO_ATENCION_NOMBRE).orEmpty())
             .putExtra(CitaConfirmadaActivity.EXTRA_FECHA_HORA, intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty())
             .putExtra(CitaConfirmadaActivity.EXTRA_CONSULTORIO_NOMBRE, consultorioFinal)
+            .putExtra("costoTexto", intent.getStringExtra("costoTexto").orEmpty())
+            .putExtra("mensajeServidor", mensajeServidor)
+            .putExtra("esReagendacion", idCitaOriginal > 0)
         startActivity(intentConfirmada)
         finish()
     }

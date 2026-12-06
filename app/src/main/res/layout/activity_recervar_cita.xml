@@ -388,8 +388,8 @@
     </LinearLayout>
 
     <!-- Scrollable Middle Section: Schedule RecyclerView & Skeleton Loading Container -->
-    <FrameLayout
-        android:id="@+id/horarios_container"
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeRefresh"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:paddingStart="24dp"
@@ -399,68 +399,74 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/top_header_container">
 
-        <!-- Skeleton Shadow Loading Grid -->
-        <GridLayout
-            android:id="@+id/skeleton_loading"
+        <FrameLayout
+            android:id="@+id/horarios_container"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:columnCount="3"
-            android:rowCount="3"
-            android:useDefaultMargins="true"
-            android:visibility="visible">
+            android:layout_height="match_parent">
+
+            <!-- Skeleton Shadow Loading Grid -->
+            <GridLayout
+                android:id="@+id/skeleton_loading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="3"
+                android:rowCount="3"
+                android:useDefaultMargins="true"
+                android:visibility="visible">
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_columnWeight="1"
+                    android:background="@drawable/bg_card_soft" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_columnWeight="1"
+                    android:background="@drawable/bg_card_soft" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_columnWeight="1"
+                    android:background="@drawable/bg_card_soft" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_columnWeight="1"
+                    android:background="@drawable/bg_card_soft" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_columnWeight="1"
+                    android:background="@drawable/bg_card_soft" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_columnWeight="1"
+                    android:background="@drawable/bg_card_soft" />
+            </GridLayout>
+
+            <!-- Dynamic Horarios RecyclerView -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvHorarios"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="16dp" />
 
             <View
+                android:id="@+id/group_times"
                 android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_columnWeight="1"
-                android:background="@drawable/bg_card_soft" />
+                android:layout_height="0dp"
+                android:visibility="gone" />
 
-            <View
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_columnWeight="1"
-                android:background="@drawable/bg_card_soft" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_columnWeight="1"
-                android:background="@drawable/bg_card_soft" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_columnWeight="1"
-                android:background="@drawable/bg_card_soft" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_columnWeight="1"
-                android:background="@drawable/bg_card_soft" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="44dp"
-                android:layout_columnWeight="1"
-                android:background="@drawable/bg_card_soft" />
-        </GridLayout>
-
-        <!-- Dynamic Horarios RecyclerView -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvHorarios"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingBottom="16dp" />
-
-        <View
-            android:id="@+id/group_times"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:visibility="gone" />
-
-    </FrameLayout>
+        </FrameLayout>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <!-- Bottom Fixed Actions Container -->
     <LinearLayout

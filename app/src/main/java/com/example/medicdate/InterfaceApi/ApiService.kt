@@ -9,6 +9,7 @@ import com.example.medicdate.Modelo.dataCitaPaciente
 import com.example.medicdate.Modelo.dataDetalleCita
 import com.example.medicdate.Modelo.dataCancelarCita
 import com.example.medicdate.Modelo.ReservaRequest
+import com.example.medicdate.Modelo.ReagendarRequest
 import com.example.medicdate.Modelo.ReservaResponse
 import com.example.medicdate.Modelo.CuentaResponse
 import com.example.medicdate.Modelo.DatosPersonalesResponse
@@ -23,7 +24,7 @@ import com.example.medicdate.Modelo.RegistroResponse
 import com.example.medicdate.Modelo.DatosPersonalesRequest
 import com.example.medicdate.Modelo.GuardarDatosPersonalesResponse
 import com.example.medicdate.Modelo.PreguntasResponse
-import retrofit2.Call
+import com.example.medicdate.Modelo.NotificacionesResponse
 import retrofit2.http.Body
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
@@ -33,10 +34,19 @@ import retrofit2.http.Query
 
 interface ApiService {
     @POST("reservar_cita.php")
-    fun reservarCitaCall(@Body request: ReservaRequest): Call<ReservaResponse>
+    suspend fun reservarCita(@Body request: ReservaRequest): ReservaResponse
+
+    @POST("reagendar_cita.php")
+    suspend fun reagendarCita(@Body request: ReagendarRequest): ReservaResponse
+
+    @POST("disponibilidad.php")
+    suspend fun obtenerDisponibilidad(@Body request: DisponibilidadRequest): DisponibilidadResponse
 
     @GET("disponibilidad.php")
-    fun obtenerDisponibilidadGetCall(@Query("datos") datosJson: String): Call<DisponibilidadResponse>
+    suspend fun obtenerDisponibilidadGet(
+        @Query("datos") datosJson: String,
+        @Query("_t") timestamp: Long = System.currentTimeMillis()
+    ): DisponibilidadResponse
 
     @POST("login.php")
     suspend fun iniciarSesion(@Body request: LoginRequest): LoginResponse
@@ -99,4 +109,7 @@ interface ApiService {
 
     @GET("datos_personales.php")
     suspend fun obtenerDatosPersonales(@Query("idUsuario") idUsuario: Int, @Query("t") t: Long): DatosPersonalesResponse
+
+    @GET("notificaciones.php")
+    suspend fun obtenerNotificaciones(@Query("id_usuario") idUsuario: Int): NotificacionesResponse
 }

@@ -19,6 +19,9 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".Vista.NotificacionesActivity"
+            android:exported="false" />
+        <activity
             android:name=".Vista.MisCitasActivity"
             android:exported="false" />
         <activity
