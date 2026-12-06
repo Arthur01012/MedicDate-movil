@@ -160,6 +160,7 @@ class ConfirmarCitaActivity : AppCompatActivity(),
         } else {
             consultorioConfirmado
         }
+        val idCitaOriginal = intent.getIntExtra("idCitaOriginal", intent.getIntExtra("ID_CITA_ORIGINAL", 0))
 
         val intentConfirmada = Intent(this, CitaConfirmadaActivity::class.java)
             .putExtra(CitaConfirmadaActivity.EXTRA_ID_CITA, idCita)
@@ -169,6 +170,7 @@ class ConfirmarCitaActivity : AppCompatActivity(),
             .putExtra(CitaConfirmadaActivity.EXTRA_FECHA_HORA, intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty())
             .putExtra(CitaConfirmadaActivity.EXTRA_CONSULTORIO_NOMBRE, consultorioFinal)
             .putExtra("costoTexto", intent.getStringExtra("costoTexto").orEmpty())
+            .putExtra("esReagendacion", idCitaOriginal > 0)
         startActivity(intentConfirmada)
         finish()
     }

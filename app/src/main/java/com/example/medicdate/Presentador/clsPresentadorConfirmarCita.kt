@@ -1,44 +1,34 @@
 package com.example.medicdate.Presentador
 
 import com.example.medicdate.Modelo.ReservaRequest
-import com.example.medicdate.Modelo.ReservaResponse
 import com.example.medicdate.Modelo.clsReservaCitaModelo
 import com.example.medicdate.Vista.ConfirmarCitaActivity
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class clsPresentadorConfirmarCita(private val vista: ConfirmarCitaActivity) {
     private val modelo = clsReservaCitaModelo()
 
     fun reservarCita(solicitud: ReservaRequest) {
         vista.mostrarCargando(true)
-        modelo.reservarCita(solicitud).enqueue(object : Callback<ReservaResponse> {
-            override fun onResponse(
-                llamada: Call<ReservaResponse>,
-                respuesta: Response<ReservaResponse>
-            ) {
+        CoroutineScope(Dispatchers.Main).launch {
+            try {
+                val resultado = modelo.reservarCita(solicitud)
                 vista.mostrarCargando(false)
-                val resultado = respuesta.body()
 
-                if (respuesta.isSuccessful && resultado != null && resultado.exito) {
+                if (resultado.exito) {
                     val idCita = resultado.cita?.id_cita ?: resultado.id_cita ?: 0
                     vista.irAConfirmada(idCita, resultado.cita?.consultorio.orEmpty())
-                    return
-                }
-
-                if (respuesta.code() == 409) {
+                } else if (resultado.codigo == "HORARIO_NO_DISPONIBLE" || resultado.codigo == "MEDICO_OCUPADO" || resultado.codigo == "CONSULTORIO_NO_DISPONIBLE" || resultado.codigo == "AGENDA_ACTUALIZADA") {
                     vista.mostrarConflictoHorario()
-                    return
+                } else {
+                    vista.mostrarError(resultado.mensaje.ifEmpty { "No se pudo confirmar la cita." })
                 }
-
-                vista.mostrarError("No se pudo confirmar la cita.")
-            }
-
-            override fun onFailure(llamada: Call<ReservaResponse>, error: Throwable) {
+            } catch (e: Exception) {
                 vista.mostrarCargando(false)
-                vista.mostrarError("No se pudo enviar la reserva.")
+                vista.mostrarError("Error al procesar la reserva: ${e.localizedMessage}")
             }
-        })
+        }
     }
 }

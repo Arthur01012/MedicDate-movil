@@ -20,6 +20,8 @@ class CitaConfirmadaActivity : AppCompatActivity(),
 
     private lateinit var presenter: clsPresentadorCitaConfirmada
     private lateinit var txtTicketNumber: TextView
+    private lateinit var txtTitleConfirmacion: TextView
+    private lateinit var txtDescriptionConfirmacion: TextView
     private lateinit var tvDetails: TextView
     private lateinit var tvDateLocation: TextView
     private lateinit var txtCostoImporte: TextView
@@ -37,6 +39,8 @@ class CitaConfirmadaActivity : AppCompatActivity(),
         }
 
         txtTicketNumber = findViewById(R.id.txtTicketNumber)
+        txtTitleConfirmacion = findViewById(R.id.txtTitleConfirmacion)
+        txtDescriptionConfirmacion = findViewById(R.id.txtDescriptionConfirmacion)
         tvDetails = findViewById(R.id.success_appointment_details)
         tvDateLocation = findViewById(R.id.success_appointment_date_location)
         txtCostoImporte = findViewById(R.id.txtCostoImporte)
@@ -58,9 +62,18 @@ class CitaConfirmadaActivity : AppCompatActivity(),
         val fechaHora = intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty()
         val consultorio = intent.getStringExtra(EXTRA_CONSULTORIO_NOMBRE).orEmpty()
         val costoTexto = intent.getStringExtra("costoTexto").orEmpty()
+        val esReagendacion = intent.getBooleanExtra("esReagendacion", false)
 
         val ticketFormat = String.format(Locale.US, "#%05d", if (idCita > 0) idCita else 1)
         txtTicketNumber.text = "Ticket de Cita $ticketFormat"
+
+        if (esReagendacion) {
+            txtTitleConfirmacion.text = "¡Cita Reagendada Exitosamente!"
+            txtDescriptionConfirmacion.text = "Tu cita ha sido reasignada a la nueva fecha y hora. Te enviaremos un recordatorio."
+        } else {
+            txtTitleConfirmacion.text = getString(R.string.appointment_confirmed_title)
+            txtDescriptionConfirmacion.text = getString(R.string.appointment_confirmed_description)
+        }
 
         val encabezado = if (especialidad.isEmpty()) tipoAtencion else especialidad
         tvDetails.text = "$encabezado · $nombreMedico"

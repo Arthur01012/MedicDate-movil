@@ -1,24 +1,20 @@
 package com.example.medicdate.Presentador
 
 import com.example.medicdate.Modelo.DisponibilidadRequest
-import com.example.medicdate.Modelo.DisponibilidadResponse
 import com.example.medicdate.Modelo.clsDisponibilidadModelo
 import com.example.medicdate.Vista.RecervarCitaActivity
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class clsPresentadorReservaCita(private val vista: RecervarCitaActivity) {
     private val modelo = clsDisponibilidadModelo()
 
     fun cargarDisponibilidad(solicitud: DisponibilidadRequest) {
-        modelo.obtenerDisponibilidad(solicitud).enqueue(object : Callback<DisponibilidadResponse> {
-            override fun onResponse(
-                llamada: Call<DisponibilidadResponse>,
-                respuesta: Response<DisponibilidadResponse>
-            ) {
-                val resultado = respuesta.body()
-                if (respuesta.isSuccessful && resultado != null && resultado.exito) {
+        CoroutineScope(Dispatchers.Main).launch {
+            try {
+                val resultado = modelo.obtenerDisponibilidad(solicitud)
+                if (resultado.exito) {
                     vista.mostrarHorarios(
                         resultado.horarios,
                         resultado.dias_atencion,
@@ -27,15 +23,12 @@ class clsPresentadorReservaCita(private val vista: RecervarCitaActivity) {
                         resultado.moneda,
                         resultado.tiposAtencion
                     )
-                    return
+                } else {
+                    vista.mostrarError(resultado.mensaje ?: "No se pudo consultar la disponibilidad.")
                 }
-
-                vista.mostrarError("No se pudo consultar la disponibilidad.")
+            } catch (e: Exception) {
+                vista.mostrarError("Error al consultar disponibilidad: ${e.localizedMessage}")
             }
-
-            override fun onFailure(llamada: Call<DisponibilidadResponse>, error: Throwable) {
-                vista.mostrarError("Error de conexión al cargar horarios.")
-            }
-        })
+        }
     }
 }

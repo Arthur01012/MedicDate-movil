@@ -46,6 +46,7 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/txtTitleConfirmacion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
@@ -56,6 +57,7 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/txtDescriptionConfirmacion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"

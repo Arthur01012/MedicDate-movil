@@ -24,7 +24,6 @@ import com.example.medicdate.Modelo.DatosPersonalesRequest
 import com.example.medicdate.Modelo.GuardarDatosPersonalesResponse
 import com.example.medicdate.Modelo.PreguntasResponse
 import com.example.medicdate.Modelo.NotificacionesResponse
-import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
@@ -34,10 +33,16 @@ import retrofit2.http.Query
 
 interface ApiService {
     @POST("reservar_cita.php")
-    fun reservarCitaCall(@Body request: ReservaRequest): Call<ReservaResponse>
+    suspend fun reservarCita(@Body request: ReservaRequest): ReservaResponse
+
+    @POST("disponibilidad.php")
+    suspend fun obtenerDisponibilidad(@Body request: DisponibilidadRequest): DisponibilidadResponse
 
     @GET("disponibilidad.php")
-    fun obtenerDisponibilidadGetCall(@Query("datos") datosJson: String): Call<DisponibilidadResponse>
+    suspend fun obtenerDisponibilidadGet(
+        @Query("datos") datosJson: String,
+        @Query("_t") timestamp: Long = System.currentTimeMillis()
+    ): DisponibilidadResponse
 
     @POST("login.php")
     suspend fun iniciarSesion(@Body request: LoginRequest): LoginResponse
