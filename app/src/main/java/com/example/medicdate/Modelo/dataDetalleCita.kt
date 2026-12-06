@@ -15,5 +15,7 @@ data class dataDetalleCita(
     @SerialName("medico") val medico: String = "",
     @SerialName("especialidad") val especialidad: String = "",
     @SerialName("id_empleado") val idEmpleado: Int = 0,
-    @SerialName("id_tipo_atencion") val idTipoAtencion: Int = 0
+    @SerialName("id_tipo_atencion") val idTipoAtencion: Int = 0,
+    @SerialName("costo") val costo: Double = 0.0,
+    @SerialName("moneda") val moneda: String = "MXN"
 )

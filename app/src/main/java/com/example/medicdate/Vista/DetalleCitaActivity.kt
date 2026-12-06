@@ -13,6 +13,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.medicdate.Modelo.dataDetalleCita
 import com.example.medicdate.Presentador.clsPresentadorDetalleCita
 import com.example.medicdate.R
+import java.util.Locale
 
 class DetalleCitaActivity : AppCompatActivity() {
     private lateinit var presenter: clsPresentadorDetalleCita
@@ -79,11 +80,12 @@ class DetalleCitaActivity : AppCompatActivity() {
         sePuedeCancelar: Boolean,
         detalleCompleto: dataDetalleCita
     ) {
+        val costoTexto = if (detalleCompleto.costo > 0) " · $${String.format(Locale.US, "%.2f", detalleCompleto.costo)} ${detalleCompleto.moneda}" else ""
         txtEstado.text = estado
         txtFecha.text = fecha
         txtHorario.text = horario
         txtMedico.text = medico
-        txtAtencion.text = atencion
+        txtAtencion.text = "$atencion$costoTexto"
         txtLugar.text = lugar
         btnCancelar.isEnabled = sePuedeCancelar
         btnReagendar.isEnabled = (estado.lowercase() != "cancelada" && estado.lowercase() != "completada")

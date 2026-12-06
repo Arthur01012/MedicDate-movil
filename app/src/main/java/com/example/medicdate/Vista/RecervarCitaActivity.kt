@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.medicdate.Modelo.DisponibilidadRequest
 import com.example.medicdate.Modelo.Horario
+import com.example.medicdate.Modelo.TipoAtencionItem
 import com.example.medicdate.Presentador.clsPresentadorReservaCita
 import com.example.medicdate.R
 import com.example.medicdate.UI.WeekSwipeLayout
@@ -55,7 +56,8 @@ class RecervarCitaActivity : AppCompatActivity(),
 
     private var selectedDate: String = ""
     private var selectedHorario: Horario? = null
-    private var tipos: List<Triple<Int, String, Int>> = emptyList()
+    private var tiposDinamicos: List<TipoAtencionItem> = emptyList()
+    private var tipoSeleccionadoId: Int = 1
     private var costoBaseCita: Double = 0.0
     private var monedaCita: String = "MXN"
 
@@ -76,13 +78,6 @@ class RecervarCitaActivity : AppCompatActivity(),
         configurarListas()
         configurarListeners()
 
-        val idEspecialidad = intent.getIntExtra(EXTRA_ID_ESPECIALIDAD, 1)
-        tipos = tiposDeEspecialidad(if (idEspecialidad > 0) idEspecialidad else 1)
-        if (tipos.isEmpty()) {
-            tipos = listOf(Triple(1, "Consulta de Medicina General", 30))
-        }
-
-        mostrarTipos()
         actualizarInfoDoctor()
 
         selectedDate = weekSwipe.currentDateString
@@ -145,9 +140,17 @@ class RecervarCitaActivity : AppCompatActivity(),
         if (checkedId == R.id.radio_follow_up) {
             radioFirstVisit.setBackgroundResource(R.drawable.bg_option_default)
             radioFollowUp.setBackgroundResource(R.drawable.bg_option_selected)
+            if (tiposDinamicos.size > 1) {
+                tipoSeleccionadoId = tiposDinamicos[1].idTipoAtencion
+                costoBaseCita = tiposDinamicos[1].costoBase
+            }
         } else {
             radioFirstVisit.setBackgroundResource(R.drawable.bg_option_selected)
             radioFollowUp.setBackgroundResource(R.drawable.bg_option_default)
+            if (tiposDinamicos.isNotEmpty()) {
+                tipoSeleccionadoId = tiposDinamicos[0].idTipoAtencion
+                costoBaseCita = tiposDinamicos[0].costoBase
+            }
         }
         selectedHorario = null
         actualizarResumen()
@@ -166,38 +169,27 @@ class RecervarCitaActivity : AppCompatActivity(),
         actualizarEtiquetaSemana()
     }
 
-    private fun tiposDeEspecialidad(idEspecialidad: Int): List<Triple<Int, String, Int>> {
-        return when (idEspecialidad) {
-            1 -> listOf(Triple(1, "Consulta General y Diagnóstico", 30), Triple(2, "Chequeo Médico Preventivo", 30))
-            2 -> listOf(Triple(3, "Consulta Cardiológica con ECG", 30), Triple(4, "Control de Hipertensión Arterial", 30))
-            3 -> listOf(Triple(5, "Control de Niño Sano", 30))
-            4 -> listOf(Triple(6, "Consulta Dermatológica Integral", 30))
-            6 -> listOf(Triple(7, "Consulta de Traumatología y Ortopedia", 30), Triple(8, "Seguimiento Ortopédico y Retiro de Yeso", 30))
-            7 -> listOf(Triple(9, "Estudio de Rayos X Digital", 30), Triple(10, "Ultrasonido Diagnóstico General", 30))
-            8 -> listOf(Triple(11, "Atención de Urgencia Médica 24H", 30))
-            9 -> listOf(Triple(12, "Consulta Ginecológica y Control Prenatal", 30))
-            10 -> listOf(Triple(13, "Consulta de Medicina Interna", 30))
-            11 -> listOf(Triple(14, "Valoración Quirúrgica de Cirugía General", 30))
-            12 -> listOf(Triple(15, "Consulta de Nutrición Clínica", 30))
-            else -> emptyList()
-        }
-    }
+    private fun actualizarTiposAtencionDinamicos(lista: List<TipoAtencionItem>) {
+        if (lista.isEmpty()) return
+        tiposDinamicos = lista
 
-    private fun mostrarTipos() {
-        radioFirstVisit.text = tipos[0].second + "\n" + tipos[0].third + " min"
-        if (tipos.size > 1) {
-            radioFollowUp.text = tipos[1].second + "\n" + tipos[1].third + " min"
+        radioGroupTipo.visibility = View.VISIBLE
+        radioFirstVisit.text = "${lista[0].nombre}\n30 min"
+
+        if (lista.size > 1) {
+            radioFollowUp.visibility = View.VISIBLE
+            radioFollowUp.text = "${lista[1].nombre}\n30 min"
         } else {
-            radioGroupTipo.visibility = View.GONE
+            radioFollowUp.visibility = View.GONE
         }
-    }
 
-    private fun obtenerTipoSeleccionado(): Triple<Int, String, Int> {
-        return if (tipos.size > 1 && radioGroupTipo.checkedRadioButtonId == R.id.radio_follow_up) tipos[1] else tipos[0]
-    }
-
-    private fun obtenerTipoAtencionId(): Int {
-        return obtenerTipoSeleccionado().first
+        if (radioGroupTipo.checkedRadioButtonId == R.id.radio_follow_up && lista.size > 1) {
+            tipoSeleccionadoId = lista[1].idTipoAtencion
+            costoBaseCita = lista[1].costoBase
+        } else {
+            tipoSeleccionadoId = lista[0].idTipoAtencion
+            costoBaseCita = lista[0].costoBase
+        }
     }
 
     private fun cargarDisponibilidad() {
@@ -206,7 +198,7 @@ class RecervarCitaActivity : AppCompatActivity(),
         presenter.cargarDisponibilidad(
             DisponibilidadRequest(
                 id_empleado = intent.getIntExtra(EXTRA_DOCTOR_ID, 0),
-                id_tipo_atencion = obtenerTipoAtencionId(),
+                id_tipo_atencion = tipoSeleccionadoId,
                 fecha = selectedDate,
                 id_usuario = idUsuario
             )
@@ -218,10 +210,15 @@ class RecervarCitaActivity : AppCompatActivity(),
         diasAtencion: List<Int>,
         mensaje: String,
         costoBase: Double = 0.0,
-        moneda: String = "MXN"
+        moneda: String = "MXN",
+        tiposAtencion: List<TipoAtencionItem> = emptyList()
     ) {
-        costoBaseCita = costoBase
-        monedaCita = if (moneda.isNotEmpty()) moneda else "MXN"
+        if (tiposAtencion.isNotEmpty()) {
+            actualizarTiposAtencionDinamicos(tiposAtencion)
+        } else {
+            costoBaseCita = costoBase
+            monedaCita = if (moneda.isNotEmpty()) moneda else "MXN"
+        }
 
         if (weekSwipe.setDoctorWorkingDays(diasAtencion.toSet()) && weekSwipe.tieneDiasDeAtencion()) {
             selectedDate = weekSwipe.currentDateString
@@ -278,20 +275,20 @@ class RecervarCitaActivity : AppCompatActivity(),
             return
         }
 
-        val tipoAtencionId = obtenerTipoAtencionId()
-        val tipoSeleccionado = obtenerTipoSeleccionado()
+        val itemTipo = tiposDinamicos.find { it.idTipoAtencion == tipoSeleccionadoId }
+        val nombreTipo = itemTipo?.nombre ?: "Consulta Médica"
         val costoTexto = if (costoBaseCita > 0) "$${String.format(Locale.US, "%.2f", costoBaseCita)} $monedaCita" else ""
-        val tipoNombre = tipoSeleccionado.second + " · " + tipoSeleccionado.third + " min"
+        val tipoNombreFormat = "$nombreTipo · 30 min"
         val horaSlot = if (horario.hora.isNotEmpty()) horario.hora else horario.hora_inicio
         val idCitaOriginal = intent.getIntExtra("idCitaOriginal", intent.getIntExtra("ID_CITA_ORIGINAL", 0))
 
         val intentConfirmar = Intent(this, ConfirmarCitaActivity::class.java)
             .putExtra(ConfirmarCitaActivity.EXTRA_DOCTOR_ID, intent.getIntExtra(EXTRA_DOCTOR_ID, 0))
-            .putExtra(ConfirmarCitaActivity.EXTRA_TIPO_ATENCION_ID, tipoAtencionId)
+            .putExtra(ConfirmarCitaActivity.EXTRA_TIPO_ATENCION_ID, tipoSeleccionadoId)
             .putExtra(ConfirmarCitaActivity.EXTRA_FECHA_HORA, "${selectedDate}T${horaSlot}:00")
             .putExtra(ConfirmarCitaActivity.EXTRA_DOCTOR_NAME, intent.getStringExtra(EXTRA_DOCTOR_NAME).orEmpty())
             .putExtra(ConfirmarCitaActivity.EXTRA_DOCTOR_SPECIALTY, intent.getStringExtra(EXTRA_DOCTOR_SPECIALTY).orEmpty())
-            .putExtra(ConfirmarCitaActivity.EXTRA_TIPO_ATENCION_NOMBRE, tipoNombre)
+            .putExtra(ConfirmarCitaActivity.EXTRA_TIPO_ATENCION_NOMBRE, tipoNombreFormat)
             .putExtra(ConfirmarCitaActivity.EXTRA_CONSULTORIO_ID, horario.id_consultorio ?: 0)
             .putExtra(ConfirmarCitaActivity.EXTRA_CONSULTORIO_NOMBRE, horario.consultorio.orEmpty())
             .putExtra("costoTexto", costoTexto)
@@ -321,17 +318,18 @@ class RecervarCitaActivity : AppCompatActivity(),
 
     private fun actualizarResumen() {
         val horario = selectedHorario
+        val itemTipo = tiposDinamicos.find { it.idTipoAtencion == tipoSeleccionadoId }
+        val nombreTipo = itemTipo?.nombre ?: "Consulta Médica"
+        val costoFormateado = if (costoBaseCita > 0) " · $${String.format(Locale.US, "%.2f", costoBaseCita)} $monedaCita" else ""
+
         if (horario == null) {
-            val costoFormateado = if (costoBaseCita > 0) " · $${String.format(Locale.US, "%.2f", costoBaseCita)} $monedaCita" else ""
             summaryText.text = "Selecciona una fecha y hora para continuar$costoFormateado"
             return
         }
 
         val fechaBonita = formatearFechaCorta(selectedDate)
         val horaTexto = if (horario.hora.isNotEmpty()) horario.hora else horario.hora_inicio
-        val tipoSeleccionado = obtenerTipoSeleccionado()
-        val costoFormateado = if (costoBaseCita > 0) " · $${String.format(Locale.US, "%.2f", costoBaseCita)} $monedaCita" else ""
-        summaryText.text = "$fechaBonita · $horaTexto · ${tipoSeleccionado.second}$costoFormateado"
+        summaryText.text = "$fechaBonita · $horaTexto · $nombreTipo$costoFormateado"
     }
 
     private fun actualizarInfoDoctor() {

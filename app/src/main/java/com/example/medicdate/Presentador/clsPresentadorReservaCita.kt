@@ -24,7 +24,8 @@ class clsPresentadorReservaCita(private val vista: RecervarCitaActivity) {
                         resultado.dias_atencion,
                         resultado.mensaje.orEmpty(),
                         resultado.costoBase,
-                        resultado.moneda
+                        resultado.moneda,
+                        resultado.tiposAtencion
                     )
                     return
                 }

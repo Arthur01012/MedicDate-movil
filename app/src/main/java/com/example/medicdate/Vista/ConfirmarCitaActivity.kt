@@ -168,6 +168,7 @@ class ConfirmarCitaActivity : AppCompatActivity(),
             .putExtra(CitaConfirmadaActivity.EXTRA_TIPO_ATENCION_NOMBRE, intent.getStringExtra(EXTRA_TIPO_ATENCION_NOMBRE).orEmpty())
             .putExtra(CitaConfirmadaActivity.EXTRA_FECHA_HORA, intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty())
             .putExtra(CitaConfirmadaActivity.EXTRA_CONSULTORIO_NOMBRE, consultorioFinal)
+            .putExtra("costoTexto", intent.getStringExtra("costoTexto").orEmpty())
         startActivity(intentConfirmada)
         finish()
     }

@@ -19,8 +19,10 @@ class CitaConfirmadaActivity : AppCompatActivity(),
     View.OnClickListener {
 
     private lateinit var presenter: clsPresentadorCitaConfirmada
+    private lateinit var txtTicketNumber: TextView
     private lateinit var tvDetails: TextView
     private lateinit var tvDateLocation: TextView
+    private lateinit var txtCostoImporte: TextView
     private lateinit var btnViewAppointments: MaterialButton
     private lateinit var btnBackHome: MaterialButton
 
@@ -34,8 +36,10 @@ class CitaConfirmadaActivity : AppCompatActivity(),
             insets
         }
 
+        txtTicketNumber = findViewById(R.id.txtTicketNumber)
         tvDetails = findViewById(R.id.success_appointment_details)
         tvDateLocation = findViewById(R.id.success_appointment_date_location)
+        txtCostoImporte = findViewById(R.id.txtCostoImporte)
         btnViewAppointments = findViewById(R.id.button_view_appointments)
         btnBackHome = findViewById(R.id.button_back_home)
 
@@ -53,16 +57,27 @@ class CitaConfirmadaActivity : AppCompatActivity(),
         val tipoAtencion = intent.getStringExtra(EXTRA_TIPO_ATENCION_NOMBRE).orEmpty()
         val fechaHora = intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty()
         val consultorio = intent.getStringExtra(EXTRA_CONSULTORIO_NOMBRE).orEmpty()
+        val costoTexto = intent.getStringExtra("costoTexto").orEmpty()
+
+        val ticketFormat = String.format(Locale.US, "#%05d", if (idCita > 0) idCita else 1)
+        txtTicketNumber.text = "Ticket de Cita $ticketFormat"
 
         val encabezado = if (especialidad.isEmpty()) tipoAtencion else especialidad
         tvDetails.text = "$encabezado · $nombreMedico"
 
         val ubicacion = if (consultorio.isEmpty()) {
-            "Cita #$idCita"
+            "Centro Médico Sagrado Corazón"
         } else {
-            "$consultorio · Cita #$idCita"
+            "$consultorio · Centro Médico Sagrado Corazón"
         }
         tvDateLocation.text = "${formatearFechaCorta(fechaHora)} · $ubicacion"
+
+        if (costoTexto.isNotEmpty()) {
+            txtCostoImporte.visibility = View.VISIBLE
+            txtCostoImporte.text = "Costo de atención: $costoTexto"
+        } else {
+            txtCostoImporte.visibility = View.GONE
+        }
     }
 
     override fun onClick(view: View) {
