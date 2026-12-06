@@ -154,7 +154,7 @@ class ConfirmarCitaActivity : AppCompatActivity(),
         Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show()
     }
 
-    fun irAConfirmada(idCita: Int, consultorioConfirmado: String) {
+    fun irAConfirmada(idCita: Int, consultorioConfirmado: String, mensajeServidor: String = "") {
         val consultorioFinal = if (consultorioConfirmado.isEmpty()) {
             intent.getStringExtra(EXTRA_CONSULTORIO_NOMBRE).orEmpty()
         } else {
@@ -170,6 +170,7 @@ class ConfirmarCitaActivity : AppCompatActivity(),
             .putExtra(CitaConfirmadaActivity.EXTRA_FECHA_HORA, intent.getStringExtra(EXTRA_FECHA_HORA).orEmpty())
             .putExtra(CitaConfirmadaActivity.EXTRA_CONSULTORIO_NOMBRE, consultorioFinal)
             .putExtra("costoTexto", intent.getStringExtra("costoTexto").orEmpty())
+            .putExtra("mensajeServidor", mensajeServidor)
             .putExtra("esReagendacion", idCitaOriginal > 0)
         startActivity(intentConfirmada)
         finish()

@@ -19,7 +19,8 @@ class clsPresentadorConfirmarCita(private val vista: ConfirmarCitaActivity) {
 
                 if (resultado.exito) {
                     val idCita = resultado.cita?.id_cita ?: resultado.id_cita ?: 0
-                    vista.irAConfirmada(idCita, resultado.cita?.consultorio.orEmpty())
+                    val msj = resultado.mensaje.ifEmpty { "Cita confirmada. Te enviaremos un recordatorio antes de tu cita." }
+                    vista.irAConfirmada(idCita, resultado.cita?.consultorio.orEmpty(), msj)
                 } else if (resultado.codigo == "HORARIO_NO_DISPONIBLE" || resultado.codigo == "MEDICO_OCUPADO" || resultado.codigo == "CONSULTORIO_NO_DISPONIBLE" || resultado.codigo == "AGENDA_ACTUALIZADA") {
                     vista.mostrarConflictoHorario()
                 } else {
